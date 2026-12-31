@@ -58,6 +58,9 @@ export function change({ put = [], del = [] }) {
   return () => change({ put: before, del: put.map(w => w.id).filter(id => !had.has(id)) });
 }
 
+/** Resolves once everything changed so far is on the phone. */
+export const saved = () => queue;
+
 export function set(patch) {
   Object.assign(state.settings, patch);
   const copy = structuredClone(state.settings);

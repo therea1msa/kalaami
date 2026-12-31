@@ -6,6 +6,7 @@ import { words, finishEdit } from './words.js';
 import { bulk, bulkBlurred, bulkHidden } from './bulk.js';
 import { round, leaveRound } from './rounds.js';
 import { backup } from './backup.js';
+import { keepUpToDate, switchIfReady } from './update.js';
 
 const tabs = $('#tabs');
 Object.assign(nav, {
@@ -14,6 +15,7 @@ Object.assign(nav, {
     leaveRound();
     ({ home, words })[name](fresh);
     $$('button', tabs).forEach(b => (b.dataset.v === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+    switchIfReady();
   },
   round: (...a) => { hideToast(); round(...a); },
   bulk: () => { hideToast(); bulk(); },
@@ -70,4 +72,4 @@ try {
   console.error(e);
   screen.innerHTML = '<div class="none">kalaaMi couldn’t open your words. Nothing was changed. Close the app and open it again.</div>';
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+keepUpToDate();
