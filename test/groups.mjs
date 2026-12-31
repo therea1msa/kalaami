@@ -8,7 +8,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const docs = new URL('../docs/', import.meta.url), out = new URL('../test-output/', import.meta.url).pathname;
 await mkdir(out, { recursive: true });
-const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', webmanifest: 'application/manifest+json', png: 'image/png', ttf: 'font/ttf' };
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', webmanifest: 'application/manifest+json', png: 'image/png', json: 'application/json', ttf: 'font/ttf' };
 const server = createServer(async (q, r) => {
   const p = new URL(q.url, 'http://x').pathname.slice(1) || 'index.html';
   try { const b = await readFile(new URL(p, docs)); r.writeHead(200, { 'content-type': TYPES[p.split('.').pop()] }); r.end(b); } catch { r.writeHead(404); r.end(); }

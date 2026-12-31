@@ -1,4 +1,5 @@
 // Pure rules with no screen or storage code, so they can be tested with node.
+import { NOTHING, readTrees } from './trees.js';
 
 // Arabic vowel marks, the stretching line, and invisible direction characters.
 const MARK = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/;
@@ -171,9 +172,9 @@ export const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).
 
 // ---------- Backup ----------
 
-export function makeBackup(words, best = {}, now = new Date(), sets = []) {
+export function makeBackup(words, best = {}, now = new Date(), sets = [], trees = NOTHING) {
   return JSON.stringify({
-    app: 'kalaaMi', format: 1, savedAt: now.toISOString(), best, sets,
+    app: 'kalaaMi', format: 1, savedAt: now.toISOString(), best, sets, trees,
     words: words.map(({ order, ...w }) => w), // newest first, so the order is the order in the file
   }, null, 1);
 }
@@ -195,7 +196,7 @@ export function readBackup(text) {
     .filter(w => w.en || w.ar);
   const best = {};
   for (const [k, v] of Object.entries(d.best || {})) if (/^\d+$/.test(k) && v > 0) best[k] = v;
-  return { words, best, sets, savedAt: isNaN(Date.parse(d.savedAt)) ? null : new Date(d.savedAt) };
+  return { words, best, sets, trees: readTrees(d.trees), savedAt: isNaN(Date.parse(d.savedAt)) ? null : new Date(d.savedAt) };
 }
 
 /** Words in the backup that are not on the list, by id or by both sides being the same. */

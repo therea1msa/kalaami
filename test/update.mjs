@@ -20,7 +20,7 @@ const make = (name, version) => {
 };
 const versions = { a: start ? join(start, 'docs') : make('a', 'A'), b: make('b', 'B'), c: make('c', 'C') };
 let live = 'a', stale = '';
-const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', ttf: 'font/ttf', png: 'image/png', webmanifest: 'application/json' };
+const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', ttf: 'font/ttf', png: 'image/png', webmanifest: 'application/json' };
 const server = createServer((q, r) => {
   const f = new URL(q.url, 'http://x').pathname.replace('/kalaami/', '') || 'index.html';
   const root = versions[stale && f === stale ? 'c' : live];

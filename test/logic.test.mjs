@@ -128,3 +128,40 @@ test('every text on screen has an Arabic version with the same blanks', () => {
   const blanks = s => (s.match(/\{\w+\}/g) || []).sort().join();
   for (const [en, ar] of Object.entries(AR)) if (en !== 'Practice these {n}' ) assert.ok(!en.includes('Here ') ? blanks(en) === blanks(ar) : ar.includes('{got}'), en);
 });
+
+test('word patterns: every root can be played to the end, and progress survives', async () => {
+  const T = await import('../docs/js/trees.js');
+  const d = T.index(JSON.parse(readFileSync(new URL('../docs/data/roots.json', import.meta.url), 'utf8')));
+  assert.equal(d.roots.length, 30); assert.equal(d.patterns.length, 30);
+  const all = d.roots.flatMap(r => r.words), first = xs => new Set(xs).size === xs.length;
+  assert.ok(first(all.map(w => w.id))); assert.ok(first(all.map(w => w.ar))); assert.ok(first([...d.byId.keys()]));
+  for (const r of d.roots) {
+    const got = {};
+    let n = 0;
+    for (let b; (b = T.nextBranch(r, got)); n++) for (const w of T.sitting(r, b, got)) {
+      assert.ok(!w.rare || r.words.every(x => x.rare || got[x.id])); // rare words come last
+      got[w.id] = 1;
+    }
+    assert.ok(T.isComplete(r, got) && n < 15);
+    for (const w of r.words) {
+      assert.equal(T.letters(w.ar, r.letters).filter(p => p.root).length, 3, w.ar);
+      if (w.pattern) assert.equal(w.pattern.replace(/[فعل]/g, c => r.letters['فعل'.indexOf(c)]), w.ar);
+      const three = T.choices(r, w, 3);
+      assert.ok(three.length === 3 && three.includes(w) && first(three.map(x => x.en)), w.ar);
+    }
+  }
+  for (const p of d.patterns) {
+    for (const e of [...p.examples, ...(p.try ? [p.try] : [])]) assert.equal(p.ar.replace(/[فعل]/g, c => e.letters['فعل'.indexOf(c)]), e.ar);
+    const x = T.tryOut(d, p); assert.ok(x.options.length === 3 && x.options.includes(x.word.ar));
+    assert.equal(T.meanings(d, p).length, 3);
+  }
+  for (let i = 0; i < 40; i++) for (const g of T.guesses(d, {})) assert.notEqual(g.known.en, g.word.en);
+  const day = 864e5;
+  let p = T.reviewed(undefined, true, 0); assert.ok(!T.isFading(p, 3 * day)); assert.ok(T.isFading(p, 3 * day + 1));
+  p = T.reviewed(p, true, 0); assert.ok(!T.isFading(p, 6 * day)); assert.deepEqual(T.reviewed(p, false, 5), [1, 5]);
+  const mine = { words: { 'k-t-b.1': 5 }, patterns: { faa3il: [2, 50] } };
+  assert.deepEqual(L.readBackup(L.makeBackup([], {}, new Date(), [], mine)).trees, mine);
+  assert.deepEqual(L.readBackup(JSON.stringify({ app: 'kalaaMi', words: [] })).trees, { words: {}, patterns: {} }); // from before v1.4
+  assert.deepEqual(T.readTrees({ words: { a: 'x', b: 1 }, patterns: { c: [9, 1], d: 4 } }), { words: { b: 1 }, patterns: {} });
+  assert.deepEqual(T.joinTrees(mine, { words: { z: 1 }, patterns: { faa3il: [1, 10] } }), { words: { 'k-t-b.1': 5, z: 1 }, patterns: { faa3il: [2, 50] } });
+});
