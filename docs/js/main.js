@@ -8,6 +8,7 @@ import { round, leaveRound } from './rounds.js';
 import { backup } from './backup.js';
 import { trees } from './grow.js';
 import { level } from './level.js';
+import { calligraphy, saveAhead } from './calligraphy.js';
 import { choose } from './subsets.js';
 import { t, setLang } from './lang.js';
 import { keepUpToDate, switchIfReady } from './update.js';
@@ -24,6 +25,7 @@ Object.assign(nav, {
   round: (...a) => { hideToast(); round(...a); },
   trees: () => { hideToast(); trees(); },
   level: () => { hideToast(); level(); },
+  calligraphy: () => { hideToast(); calligraphy(); },
   bulk: s => { hideToast(); bulk(s); },
   choose: s => { hideToast(); choose(s); },
   /** Switch the menus, buttons and messages to the chosen language. */
@@ -81,6 +83,7 @@ try {
   measure();
   nav.language();
   nav.go('home');
+  setTimeout(saveAhead, 2500); // after the app has settled
 } catch (e) {
   console.error(e);
   screen.innerHTML = `<div class="none">${t('kalaaMi couldn’t open your words. Nothing was changed. Close the app and open it again.')}</div>`;

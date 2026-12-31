@@ -17,4 +17,6 @@ export async function online(file) {
     return { data: await old.json(), offline: true };
   }
 }
+/** The copy on the phone, or null. */
+export const kept = async file => (await caches.open(KEEP).then(c => c.match(url(file))).then(r => r?.json()).catch(() => null)) ?? null;
 export const isKept = async file => !!(await caches.open(KEEP).then(c => c.match(url(file))).catch(() => null));
