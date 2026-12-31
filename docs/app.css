@@ -468,3 +468,17 @@ svg{display:block;flex:none}
 /* Keep messages off the buttons at the bottom of these screens */
 #app:has(.g-foot) #toast{bottom:calc(var(--home) + 82px)}#app:has(.g-foot .quiet) #toast{bottom:calc(var(--home) + 144px)}
 .opt .in-ar,.line .in-ar{color:inherit}
+
+/* Level up */
+.l-line{margin:2px 26px 12px;text-align:center;font-size:17px;line-height:23px}
+.l-net{display:flex;justify-content:center;margin-bottom:14px}.l-net .net{position:static;transform:none}
+.l-sets{grid-template-columns:1fr 1fr}.l-sets .away{opacity:.4}
+.l-sec{margin:14px 24px 8px;font:600 15px/20px var(--en);color:var(--muted)}
+.dia{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 20px 7px;min-height:55px;border-radius:16px;background:var(--card);border:1px solid var(--border);padding:0 18px;font-size:17px}
+.dia b{font-size:26px;line-height:42px}.dia.formal{background:var(--red);border-color:var(--red-mark);color:var(--text-red-card)}.dia.formal b{color:var(--gold-name)}
+.plate{position:relative;margin:16px 20px 0;height:204px;border-radius:24px;background:var(--red);border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--text-red-card);flex:none}
+.plate:before{content:"";position:absolute;inset:8px;border:1px solid var(--gold);opacity:.5;border-radius:17px}.plate b{font-size:76px;line-height:120px;white-space:nowrap}.plate b.en{font-size:52px;line-height:64px}
+.g-opts.n1{grid-template-columns:1fr}.opt b.long{font-size:22px;white-space:nowrap}.g-pairs .opt>span{font-size:19px;color:var(--text)}.g-pairs .good>span{color:var(--on-gold)}
+.l-end{position:relative;display:flex;justify-content:center;margin:40px 0 14px;flex:none}.l-end b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:36px;color:var(--gold-name)}
+.l-ticks{max-height:46vh;overflow-y:auto;margin:14px 0 16px}.l-ticks button{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;border-bottom:1px solid var(--border);font-size:17px;text-align:start}.l-ticks span{flex:1}.l-ticks b{font:600 23px/40px var(--ar)}
+.l-ticks [aria-pressed=true] .tick{background:var(--gold);border-color:var(--gold)}.l-ticks .tick{flex:none}
