@@ -1,0 +1,6 @@
+node_modules/
+test-output/
+# Personal word lists and backups never go in this repo
+*backup*.json
+words.json
+words.csv
