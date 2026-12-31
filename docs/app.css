@@ -69,7 +69,8 @@ svg{display:block;flex:none}
 .corner{position:absolute;left:calc(22*var(--u));top:calc(24*var(--u));width:calc(40*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(2*var(--u))}
 .corner b{font:600 calc(40*var(--u))/1 var(--en);white-space:nowrap}
 .corner svg{width:calc(28*var(--u));height:calc(38*var(--u))}
-.corner.turned{left:auto;top:auto;right:calc(22*var(--u));bottom:calc(24*var(--u));transform:rotate(180deg)}
+.corner.low{left:auto;top:auto;right:calc(22*var(--u));bottom:calc(24*var(--u));flex-direction:column-reverse}
+.corner.low b{position:relative;top:calc(5*var(--u))}
 .word{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:1.3}
 .word[lang=ar]{top:50.6%;line-height:1.5}
 .nb{white-space:nowrap}
