@@ -16,6 +16,9 @@ Flashcards for your own English and Arabic words. A free web app for the iPhone 
 | `docs/js/trees.js` | The rules of the word patterns game |
 | `docs/js/grow.js` | Its screens |
 | `docs/js/roots.js` | Where it gets its roots: a file in the app today, and the one place to change if they ever come from a server |
+| `docs/js/levels.js`, `level.js` | The rules and the screens of Level up |
+| `docs/js/online.js` | Words that are fetched when needed and kept on the phone once opened |
+| `docs/online/level/` | Level up words that are online. Written by `npm run level` from `tools/level/words.json`, only from words marked `ok` |
 | `docs/data/roots.json` | The 30 roots, their words and the patterns. Progress on the phone is saved by the ids in here, so never change or reuse an id |
 | `docs/js/version.js` | The version number |
 | `docs/sw.js` | Keeps a copy of the app on the phone, so it works offline |

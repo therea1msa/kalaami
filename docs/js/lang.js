@@ -56,6 +56,14 @@ export const AR = {
   // Problems
   'Couldn’t save that. Close kalaaMi, open it again and check your last change.': 'تعذّر الحفظ. أغلق kalaaMi ثم افتحه من جديد وتحقق من آخر تغيير.',
   'kalaaMi couldn’t open your words. Nothing was changed. Close the app and open it again.': 'تعذّر على kalaaMi فتح كلماتك. لم يتغيّر شيء. أغلق التطبيق وافتحه من جديد.',
+  // Level up
+  Add: 'أضف',
+  'Level up': 'ارتقِ', 'One word across dialects and settings': 'كلمة واحدة بمختلف اللهجات والسياقات', Levantine: 'شامي', Gulf: 'خليجي', Iraqi: 'عراقي', Standard: 'فصيح', News: 'الأخبار', Official: 'رسمي',
+  'In the dialects': 'في اللهجات', 'In formal settings': 'في السياقات الرسمية', 'Practice these': 'تدرّب عليها', 'Who says it this way?': 'من يقولها هكذا؟', 'All of these mean {word}.': 'كلها تعني {word}.',
+  'How is it said in standard Arabic?': 'كيف تُقال بالفصحى؟', 'How does the news say it?': 'كيف تقولها الأخبار؟', 'How is it said officially?': 'كيف تُقال رسميًا؟', 'This is how it’s said in {place}.': 'هكذا تُقال بال{place}.',
+  'Match each word to its place': 'طابق كل كلمة مع مكانها', Next: 'التالي', 'You know every word in this set.': 'تعرف كل كلمات هذه المجموعة.', 'You know {n} of the {total} words you can be asked here.': 'تعرف {n} من {total} كلمات في هذه المجموعة.',
+  'Another set': 'مجموعة أخرى', 'Practice again': 'تدرّب مرة أخرى', '{n} added to your words': 'أُضيفت إلى كلماتك: {n}',
+  'You’re offline': 'لا يوجد اتصال بالإنترنت', 'New words need the internet.': 'الكلمات الجديدة تحتاج إلى الإنترنت.', 'Your other games still work.': 'ألعابك الأخرى ما زالت تعمل.', 'Saved on your phone: {list}.': 'المحفوظة على هاتفك: {list}.', 'The {n} sets you’ve opened are saved on your phone.': 'المجموعات التي فتحتها محفوظة على هاتفك، وعددها {n}.', 'Play the saved ones': 'العب بالمحفوظة',
   // Word patterns
   Patterns: 'الأوزان', 'Word patterns': 'أوزان الكلمات', 'Couldn’t open word patterns. Check your connection and try again.': 'تعذّر فتح أوزان الكلمات. تحقق من الاتصال وحاول مرة أخرى.', Back: 'رجوع', Continue: 'متابعة',
   'Learn the patterns': 'تعلّم الأوزان', 'Start here. One tree shows how Arabic builds its words.': 'ابدأ من هنا. شجرة واحدة تبيّن كيف تُبنى الكلمات العربية.', '{n} of {total} learned': 'تعلّمت {n} من {total}', '{n} to review': 'للمراجعة: {n}', 'Grow a root': 'اختر جذرًا',
@@ -75,7 +83,7 @@ export const AR = {
   '1 pattern is fading': 'وزن واحد يحتاج إلى مراجعة', '{n} patterns are fading': 'أوزان تحتاج إلى مراجعة: {n}', 'You haven’t used them in a while. A quick review brings them back.': 'لم تستعملها منذ مدة. مراجعة سريعة تعيدها إليك.', 'Review 1 pattern': 'راجع وزنًا واحدًا', 'Review {n} patterns': 'ابدأ المراجعة: {n}', 'Practice them all': 'تدرّب عليها كلها',
   '{patterns}, each with a real word': '{patterns}، ومع كل وزن كلمة حقيقية', 'Learn more patterns': 'تعلّم أوزانًا أخرى', 'Practice this pattern': 'تدرّب على هذا الوزن', 'Now with real roots': 'والآن مع جذور حقيقية', 'Try it': 'جرّب',
   'Make {word}': 'كوّن كلمة {word}', 'Use the pattern you just learned.': 'استعمل الوزن الذي تعلّمته الآن.', 'Right: {how}': 'صحيح. {how}', 'It’s {word}. {how}': 'الجواب {word}. {how}', 'Next pattern': 'الوزن التالي', 'Look at it again': 'انظر إليه مرة أخرى',
-  Review: 'مراجعة', 'Review finished': 'انتهت المراجعة', 'What does this pattern make?': 'ماذا يعني هذا الوزن؟', 'Think of {word}, {meaning}.': 'فكّر في {word}، أي {meaning}.', 'Your word patterns are back': 'عادت أشجار كلماتك',
+  Review: 'مراجعة', 'Review finished': 'انتهت المراجعة', 'What does this pattern make?': 'ماذا يعني هذا الوزن؟', 'Think of {word}, {meaning}.': 'فكّر في {word}، أي {meaning}.', 'Your game progress is back': 'عاد تقدمك في الألعاب',
 };
 
 export let ui = 'en';

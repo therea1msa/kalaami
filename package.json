@@ -1,12 +1,13 @@
 {
   "name": "kalaami",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "python3 -m http.server 8080 --directory docs",
     "stamp": "node tools/stamp.mjs",
-    "test": "node tools/stamp.mjs --check && node --test test/logic.test.mjs",
-    "test:app": "node test/app.mjs && node test/groups.mjs && node test/patterns.mjs && node test/update.mjs"
+    "level": "node tools/level/publish.mjs",
+    "test": "node tools/level/publish.mjs --check && node tools/stamp.mjs --check && node --test test/logic.test.mjs",
+    "test:app": "node test/app.mjs && node test/groups.mjs && node test/patterns.mjs && node test/level.mjs && node test/update.mjs"
   }
 }
