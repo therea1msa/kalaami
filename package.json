@@ -1,0 +1,11 @@
+{
+  "name": "kalaami",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080 --directory docs",
+    "stamp": "node tools/stamp.mjs",
+    "test": "node tools/stamp.mjs --check && node --test test/logic.test.mjs",
+    "test:app": "node test/app.mjs"
+  }
+}
