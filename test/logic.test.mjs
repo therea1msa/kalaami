@@ -117,6 +117,7 @@ test('every text on screen has an Arabic version with the same blanks', () => {
   const dir = new URL('../docs/js/', import.meta.url), used = new Set();
   for (const f of readdirSync(dir)) {
     const code = readFileSync(new URL(f, dir), 'utf8');
+    if (f !== 'lang.js') for (const m of code.matchAll(/'([^'\n]*\{[a-z]\w*\}[^'\n]*)'/g)) if (!/[<$;]|^\{\w+\}$/.test(m[1])) used.add(m[1]);
     // Every quoted text inside a t(...) call, up to its variables. Joined texts like 'Add ' + name are listed below.
     for (const m of code.matchAll(/\bt\(([^{}`]*?)(?:, \{|\))/g)) for (const s of m[1].matchAll(/'([^']*)'|"([^"]*)"/g)) used.add(s[1] ?? s[2]);
   }
@@ -132,38 +133,62 @@ test('every text on screen has an Arabic version with the same blanks', () => {
 test('word patterns: every root can be played to the end, and progress survives', async () => {
   const T = await import('../docs/js/trees.js');
   const d = T.index(JSON.parse(readFileSync(new URL('../docs/data/roots.json', import.meta.url), 'utf8')));
-  assert.equal(d.roots.length, 30); assert.equal(d.patterns.length, 30);
-  const all = d.roots.flatMap(r => r.words), first = xs => new Set(xs).size === xs.length;
-  assert.ok(first(all.map(w => w.id))); assert.ok(first(all.map(w => w.ar))); assert.ok(first([...d.byId.keys()]));
+  assert.equal(d.roots.length, 49); assert.equal(d.patterns.length, 30);
+  const all = d.roots.flatMap(r => r.words), first = xs => new Set(xs).size === xs.length, plain = s => s.replace(/[\u064B-\u0652ـ]/g, '');
+  assert.ok(first(all.map(w => w.id))); assert.ok(first(all.map(w => w.ar))); assert.ok(first(d.roots.map(r => r.id))); assert.ok(first([...d.byId.keys()]));
   for (const r of d.roots) {
-    const got = {};
+    const got = {}, seen = { solve: 0, build: 0, pick: 0, choose: 0 };
     let n = 0;
-    for (let b; (b = T.nextBranch(r, got)); n++) for (const w of T.sitting(r, b, got)) {
-      assert.ok(!w.rare || r.words.every(x => x.rare || got[x.id])); // rare words come last
-      got[w.id] = 1;
+    while (!T.isComplete(r, got)) {
+      const list = T.oneRoot(d, r, { words: got });
+      assert.equal(list.length, Math.min(5, r.words.length)); assert.ok(first(list.map(x => x.w.id))); assert.ok(list.some(x => !got[x.w.id])); assert.ok(n++ < 12);
+      for (const x of list) { if (x.w.rare && !got[x.w.id]) assert.ok(T.isLearned(r, got)); seen[x.kind]++; } // rare words come last
+      for (const x of list) got[x.w.id] = 1;
     }
-    assert.ok(T.isComplete(r, got) && n < 15);
+    assert.ok(seen.solve + seen.build, r.id); assert.equal(seen.pick, 0);
     for (const w of r.words) {
       assert.equal(T.letters(w.ar, r.letters).filter(p => p.root).length, 3, w.ar);
       if (w.pattern) assert.equal(w.pattern.replace(/[فعل]/g, c => r.letters['فعل'.indexOf(c)]), w.ar);
+      assert.equal(plain(T.joined(w.ar, r.letters).map(p => p.text).join('')), plain(w.ar));
       const three = T.choices(r, w, 3);
       assert.ok(three.length === 3 && three.includes(w) && first(three.map(x => x.en)), w.ar);
+      if (T.canBuild(r, w)) {
+        const list = T.added(w.ar, r.letters), pieces = T.tray(r, w);
+        assert.equal(T.madeWith(r, list), w); assert.ok(pieces.length === 4 && list.every(x => pieces.includes(x[1])), w.ar);
+      }
+      if (T.canSolve(d, r, w)) {
+        const p = T.patternOf(d, w), o = T.clueChoices(d, p), pair = T.alikeIn(d, r, w);
+        assert.ok(o.length === 3 && o.includes(p) && first(o.map(x => T.shortOf(x)[0])), w.ar); assert.ok(first([w.en, ...pair.map(x => x.en)]));
+        const roots = T.rootChoices(d, r, w); assert.ok(roots.length === 3 && roots.some(x => x.root === r) && first(roots.map(x => x.root.id)));
+      }
     }
   }
+  // Mixed roots: only from learned roots, all different while there are enough
+  const some = Object.fromEntries(d.roots.slice(0, 6).flatMap(r => r.words.filter(w => !w.rare)).map(w => [w.id, 1]));
+  for (let i = 0; i < 30; i++) {
+    const list = T.mixedRoots(d, { words: { ...some, [d.roots[9].words[0].id]: 1 } });
+    assert.equal(list.length, 5); assert.ok(first(list.map(x => x.root.id)) && first(list.map(x => x.w.pattern))); assert.ok(list.every(x => d.roots.indexOf(x.root) < 6));
+  }
+  // A missed word comes back on the third day, first in the round
+  const at = new Date(2026, 11, 31, 22).getTime(), id = d.roots[3].words[4].id, miss = { [id]: at };
+  assert.equal(T.dueWords(d, miss, new Date(2027, 0, 2, 23).getTime()).length, 0); assert.equal(T.dueWords(d, miss, new Date(2027, 0, 3, 0, 1).getTime())[0].w.id, id);
+  assert.equal(T.oneRoot(d, d.roots[0], { words: {}, misses: miss }, new Date(2027, 0, 5).getTime())[0].w.id, id);
+  assert.ok(!T.oneRoot(d, d.roots[3], { words: {}, misses: miss }, at).some(x => x.w.id === id));
+  // Words already on the list: the same letters are not enough, the meaning has to fit too
+  assert.deepEqual(T.ownWords(d, [{ en: 'to write', ar: 'كتب' }, { en: 'an office, desk', ar: 'مكتب/مكاتب' }, { en: 'zebra', ar: 'كتاب' }, { en: 'library', ar: '' }]).map(w => w.ar), ['كَتَبَ', 'مَكْتَب']);
   for (const p of d.patterns) {
     for (const e of [...p.examples, ...(p.try ? [p.try] : [])]) assert.equal(p.ar.replace(/[فعل]/g, c => e.letters['فعل'.indexOf(c)]), e.ar);
     const x = T.tryOut(d, p); assert.ok(x.options.length === 3 && x.options.includes(x.word.ar));
     assert.equal(T.meanings(d, p).length, 3);
   }
-  for (let i = 0; i < 40; i++) for (const g of T.guesses(d, {})) assert.notEqual(g.known.en, g.word.en);
   const day = 864e5;
   let p = T.reviewed(undefined, true, 0); assert.ok(!T.isFading(p, 3 * day)); assert.ok(T.isFading(p, 3 * day + 1));
   p = T.reviewed(p, true, 0); assert.ok(!T.isFading(p, 6 * day)); assert.deepEqual(T.reviewed(p, false, 5), [1, 5]);
-  const mine = { words: { 'k-t-b.1': 5 }, patterns: { faa3il: [2, 50] } };
+  const mine = { words: { 'k-t-b.1': 5 }, misses: { 'k-t-b.2': 7 }, patterns: { faa3il: [2, 50] } };
   assert.deepEqual(L.readBackup(L.makeBackup([], {}, new Date(), [], mine)).trees, mine);
-  assert.deepEqual(L.readBackup(JSON.stringify({ app: 'kalaaMi', words: [] })).trees, { words: {}, patterns: {} }); // from before v1.4
-  assert.deepEqual(T.readTrees({ words: { a: 'x', b: 1 }, patterns: { c: [9, 1], d: 4 } }), { words: { b: 1 }, patterns: {} });
-  assert.deepEqual(T.joinTrees(mine, { words: { z: 1 }, patterns: { faa3il: [1, 10] } }), { words: { 'k-t-b.1': 5, z: 1 }, patterns: { faa3il: [2, 50] } });
+  assert.deepEqual(L.readBackup(JSON.stringify({ app: 'kalaaMi', words: [] })).trees, T.NOTHING); // from before v1.4
+  assert.deepEqual(T.readTrees({ words: { a: 'x', b: 1 }, patterns: { c: [9, 1], d: 4 } }), { words: { b: 1 }, misses: {}, patterns: {} });
+  assert.deepEqual(T.joinTrees(mine, { words: { z: 1 }, misses: {}, patterns: { faa3il: [1, 10] } }), { words: { 'k-t-b.1': 5, z: 1 }, misses: { 'k-t-b.2': 7 }, patterns: { faa3il: [2, 50] } });
 });
 
 test('calligraphy: one piece a day, 7 a week, and none comes back before the rest', async () => {
