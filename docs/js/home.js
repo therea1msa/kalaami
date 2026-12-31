@@ -20,7 +20,7 @@ export function home() {
     <div class="fan" aria-hidden="true"><div class="card-box back">${card('ar', last ? num(1) : '', word('ar'))}</div><div class="card-box front">${card('en', last ? num(1) : '', last ? word('en') : plus)}</div></div></div>
     ${last ? `<div class="choice"><span>${t('Show first')}</span>${pick(t('Show first'), 'first', [['en', t('English')], ['ar', t('Arabic')]], state.settings.first)}</div><button class="main" data-do="start">${t('Start')}</button>`
       : `<p>${t('Every word you add becomes a card. Your latest one will show here.')}</p><button class="main" data-do="add">${t('Add your first word')}</button>`}
-    </section><div class="games">${game('match', 'en', t('Match up'))}${game('type', 'ar', t('Type it'))}${game('patterns', 'en', t('Patterns'), ui === 'ar' ? 'و' : 'P')}${game('level', 'ar', t('Level up'), ui === 'ar' ? 'ر' : 'L')}</div>
+    </section><div class="games">${game('match', 'en', t('Match up'))}${game('type', 'ar', t('Type it'))}${game('patterns', 'en', t('Patterns'), ui === 'ar' ? 'و' : 'P')}${game('level', 'ar', t('Level up'), ui === 'ar' ? 'ر' : 'L')}${game('calligraphy', 'en', t('Calligraphy'), ui === 'ar' ? 'خ' : 'C')}</div>
     <footer class="about soft" lang="en" dir="ltr"><div>v${VERSION}</div><div>${logo(18)}© 2026 kalaaMi, a Red Ace Venture</div></footer></div>`, { tabs: true });
   $$('.fan .word').forEach(fitCard);
 
@@ -33,8 +33,8 @@ export function home() {
         : esc(t(group === 'marked' ? 'No marked words yet' : group === 'tricky' ? 'No tricky words yet' : group === 'mastered' ? 'No mastered words yet' : 'No words in this subset yet'));
       $('.hero .main', screen).disabled = !n;
     }
-    // Word patterns and Level up have their own words, so they never wait for yours.
-    $$('.games button:not([data-kind=patterns], [data-kind=level])', screen).forEach(b => { b.disabled = !n; });
+    // Word patterns, Level up and Calligraphy have their own words, so they never wait for yours.
+    $$('.games button:not([data-kind=patterns], [data-kind=level], [data-kind=calligraphy])', screen).forEach(b => { b.disabled = !n; });
   };
   paint();
   actions(screen, {
@@ -42,7 +42,7 @@ export function home() {
     first: el => { set({ first: el.dataset.v }); picked(el); },
     ui: el => { if (el.dataset.v !== ui) { set({ ui: el.dataset.v }); nav.language(); nav.go('home'); } },
     start: () => nav.round('cards', wordsIn(pool())),
-    game: el => (el.dataset.kind === 'patterns' ? nav.trees() : el.dataset.kind === 'level' ? nav.level() : nav.round(el.dataset.kind, wordsIn(pool()))),
+    game: el => (el.dataset.kind === 'patterns' ? nav.trees() : el.dataset.kind === 'level' ? nav.level() : el.dataset.kind === 'calligraphy' ? nav.calligraphy() : nav.round(el.dataset.kind, wordsIn(pool()))),
     add: () => { nav.go('words'); $('.add input', screen).focus(); },
   });
 }

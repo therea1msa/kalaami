@@ -165,3 +165,27 @@ test('word patterns: every root can be played to the end, and progress survives'
   assert.deepEqual(T.readTrees({ words: { a: 'x', b: 1 }, patterns: { c: [9, 1], d: 4 } }), { words: { b: 1 }, patterns: {} });
   assert.deepEqual(T.joinTrees(mine, { words: { z: 1 }, patterns: { faa3il: [1, 10] } }), { words: { 'k-t-b.1': 5, z: 1 }, patterns: { faa3il: [2, 50] } });
 });
+
+test('calligraphy: one piece a day, 7 a week, and none comes back before the rest', async () => {
+  const { week } = await import('../docs/js/rotation.js'), C = await import('../docs/js/letters.js'), read = f => JSON.parse(readFileSync(new URL('../docs/online/calligraphy/' + f, import.meta.url), 'utf8'));
+  const { runs, pieces } = read('index.json'), day = n => new Date(2026, 11, 27 + n, 23, 59);
+  for (const r of runs) assert.equal(new Date(r.from + 'T12:00').getDay(), 0);
+  const order = Array.from({ length: 42 }, (_, n) => { const w = week(runs, day(n)); assert.equal(w.ids.length, 7); assert.equal(w.today, n % 7); return w.ids[w.today]; });
+  assert.equal(new Set(order.slice(0, 21)).size, 21); assert.deepEqual(order.slice(21), order.slice(0, 21));
+  assert.deepEqual(week(runs, day(0), 1).ids, week(runs, day(7)).ids);
+  assert.equal(week(runs, new Date(2026, 5, 1)).ids.length, 7); // a phone with the wrong date
+  const more = [...runs, { from: '2027-01-10', ids: ['x', ...order.slice(0, 13)] }];
+  assert.equal(week(more, day(13)).ids[6], order[13]); assert.equal(week(more, day(14)).ids[0], 'x');
+  for (let w = 0; w < 3; w++) { const k = week(runs, day(w * 7)).ids.map(id => pieces.find(p => p.id === id).kind); assert.ok(k.includes('quran') && k.includes('daily')); }
+  for (const { id, letters, v } of pieces) {
+    const p = read(id + '.json'); assert.equal(p.v, v); assert.equal(p.letters.length, letters); assert.match(p.url, /^https:\/\/freesvg\.org\//);
+    assert.equal(p.kind === 'quran', !!p.verse);
+    const plain = p.text.replace(/[\u064b-\u0652\u0670\u06d6-\u06ed]/g, '').replace(/ +/g, ' ').split(' '), words = [];
+    p.letters.forEach(l => { words[l.w] = (words[l.w] || '') + l.c; assert.ok(l.p.length && l.p.every(([n]) => p.paths[n][2] === 1)); });
+    assert.deepEqual(words, plain, id);
+    for (const { c } of p.letters) { const o = C.letterChoices(c); assert.ok(o.length === 4 && new Set(o).size === 4 && o.includes(c), c); for (const s of ['اأإ', 'يى', 'هة']) assert.ok(o.filter(x => s.includes(x)).length < 2, c + o); }
+  }
+  assert.ok(!C.isFind(0, 4) && !C.isFind(2, 4) && C.isFind(3, 4));
+  assert.deepEqual(L.readBackup(L.makeBackup([], {}, new Date(), [], undefined, {}, { 'ya-rabb': 5 })).pieces, { 'ya-rabb': 5 });
+  assert.deepEqual(L.readBackup(JSON.stringify({ app: 'kalaaMi', words: [], pieces: { 'a b': 1, x: 'y' } })).pieces, {});
+});

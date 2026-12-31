@@ -56,6 +56,14 @@ export const AR = {
   // Problems
   'Couldn’t save that. Close kalaaMi, open it again and check your last change.': 'تعذّر الحفظ. أغلق kalaaMi ثم افتحه من جديد وتحقق من آخر تغيير.',
   'kalaaMi couldn’t open your words. Nothing was changed. Close the app and open it again.': 'تعذّر على kalaaMi فتح كلماتك. لم يتغيّر شيء. أغلق التطبيق وافتحه من جديد.',
+  // Calligraphy
+  Calligraphy: 'الخط العربي', 'Everyday life': 'من الحياة اليومية', 'From the Quran': 'من القرآن', '{n} letters': '{n} أحرف', '{n} letters in all': '{n} حرفًا',
+  'A new piece every day, 7 a week': 'لوحة جديدة كل يوم، وسبع كل أسبوع', 'Today’s piece': 'لوحة اليوم', 'This week': 'هذا الأسبوع', 'Pieces you’ve read': 'لوحات قرأتها', Read: 'قُرئت',
+  'Needs internet the first time': 'تحتاج إلى الإنترنت في المرة الأولى', 'Calligraphy needs the internet once, to save its pieces. After that it works offline.': 'تحتاج اللوحات إلى الإنترنت مرة واحدة لحفظها، ثم تعمل دون اتصال.',
+  'That’s a mark, not a letter': 'هذه علامة وليست حرفًا', 'The small shapes show vowels, point out which letter is which, or fill the space. You don’t read them as letters.': 'الأشكال الصغيرة تبيّن الحركات، أو تميّز الحروف، أو تملأ الفراغ. لا تُقرأ كحروف.',
+  'Can you read it?': 'هل تستطيع قراءتها؟', 'Take your time with the whole piece.': 'تأمّل اللوحة كاملة على مهل.', 'Small marks': 'العلامات الصغيرة', 'Read it letter by letter': 'اقرأها حرفًا حرفًا', 'Carry on reading': 'تابع القراءة', 'I can read it': 'أستطيع قراءتها',
+  'Which letter is lit?': 'ما الحرف المضيء؟', 'Read right to left, one letter at a time.': 'اقرأ من اليمين إلى اليسار، حرفًا بعد حرف.', 'Tap the next letter': 'المس الحرف التالي', 'Find it in the piece.': 'ابحث عنه في اللوحة.', 'Show me': 'أرني',
+  'You read it all': 'قرأتها كلها', 'Letters to look at again: {n}': 'حروف تحتاج إلى مراجعة: {n}', 'Part of {name} {n}:{m}': 'جزء من سورة {name} {n}:{m}', '{name} {n}:{m}': 'سورة {name} {n}:{m}', Text: 'النص', Translation: 'الترجمة', Artwork: 'اللوحة', 'public domain': 'ملكية عامة', 'Read it again': 'اقرأها مرة أخرى',
   // Level up
   Add: 'أضف',
   'Level up': 'ارتقِ', 'One word across dialects and settings': 'كلمة واحدة بمختلف اللهجات والسياقات', Levantine: 'شامي', Gulf: 'خليجي', Standard: 'فصيح', News: 'الأخبار', Official: 'رسمي',

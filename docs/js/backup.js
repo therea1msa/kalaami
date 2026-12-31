@@ -27,7 +27,7 @@ export function backup() {
 
 async function save() {
   const now = new Date(), stamp = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-  const file = new File([makeBackup(state.words, state.settings.best, now, state.settings.sets, state.settings.trees, state.settings.level)], `kalaaMi backup ${stamp}.json`, { type: 'application/json' });
+  const file = new File([makeBackup(state.words, state.settings.best, now, state.settings.sets, state.settings.trees, state.settings.level, state.settings.pieces)], `kalaaMi backup ${stamp}.json`, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); } catch (e) {
       if (e.name === 'AbortError') return; // closed without saving
@@ -46,14 +46,14 @@ function download(file) {
 }
 
 /** Is there any progress from the games that have their own words? */
-const hasGames = s => hasTrees(s.trees) || Object.keys(s.level).length > 0;
+const hasGames = s => hasTrees(s.trees) || Object.keys(s.level).length > 0 || Object.keys(s.pieces).length > 0;
 
 function ask(b) {
   const mine = state.words.length, extra = missingFrom(state.words, b.words);
   if (!b.words.length && hasGames(b)) {
-    const { trees, level } = state.settings;
-    set({ trees: joinTrees(trees, b.trees), level: joinLevel(level, b.level) });
-    return toast(t('Your game progress is back'), t('Undo'), () => set({ trees, level }), 10000);
+    const { trees, level, pieces } = state.settings;
+    set({ trees: joinTrees(trees, b.trees), level: joinLevel(level, b.level), pieces: joinLevel(pieces, b.pieces) });
+    return toast(t('Your game progress is back'), t('Undo'), () => set({ trees, level, pieces }), 10000);
   }
   if (!b.words.length) return toast(t('That backup has no words in it'));
   const words = wordCount(b.words.length), info = b.savedAt ? t('It has {words}, saved on {day}.', { words, day: day(b.savedAt) }) : t('It has {words}.', { words });
@@ -62,9 +62,9 @@ function ask(b) {
     taken.add(id);
     return { created: Date.now(), ...w, id, order: order - i };
   });
-  const finish = (undo, text) => { closeLayer(); nav.go('words'); toast(text, t('Undo'), () => { undo(); set({ sets: before, trees: grown, level: played }); nav.go('words'); }, 10000); };
-  const before = state.settings.sets, grown = state.settings.trees, played = state.settings.level;
-  const best = () => set({ best: { ...b.best, ...state.settings.best }, trees: joinTrees(grown, b.trees), level: joinLevel(played, b.level) });
+  const finish = (undo, text) => { closeLayer(); nav.go('words'); toast(text, t('Undo'), () => { undo(); set({ sets: before, trees: grown, level: played, pieces: seen }); nav.go('words'); }, 10000); };
+  const before = state.settings.sets, grown = state.settings.trees, played = state.settings.level, seen = state.settings.pieces;
+  const best = () => set({ best: { ...b.best, ...state.settings.best }, trees: joinTrees(grown, b.trees), level: joinLevel(played, b.level), pieces: joinLevel(seen, b.pieces) });
   openLayer(`<div class="scrim" data-do="cancel"></div><section class="sheet"><h2>${t('Restore this backup?')}</h2><p class="soft">${info} ${mine ? t('Your list has {words} now.', { words: wordCount(mine) }) : t('Your list has no words now.')}</p>
     ${mine ? `<button class="main" data-do="merge">${t('Add only the missing words')}</button><button class="danger" data-do="replace">${t('Replace my whole list')}</button>` : `<button class="main" data-do="replace">${t('Restore my words')}</button>`}
     <button class="plain" data-do="cancel">${t('Cancel')}</button></section>`, {

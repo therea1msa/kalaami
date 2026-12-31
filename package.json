@@ -1,6 +1,6 @@
 {
   "name": "kalaami",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,6 @@
     "stamp": "node tools/stamp.mjs",
     "level": "node tools/level/publish.mjs",
     "test": "node tools/level/publish.mjs --check && node tools/stamp.mjs --check && node --test test/logic.test.mjs",
-    "test:app": "node test/app.mjs && node test/groups.mjs && node test/patterns.mjs && node test/level.mjs && node test/update.mjs"
+    "test:app": "node test/app.mjs && node test/groups.mjs && node test/patterns.mjs && node test/level.mjs && node test/calligraphy.mjs && node test/update.mjs"
   }
 }
