@@ -11,6 +11,11 @@ export const gemPath = (x, y, w, h) => {
 
 export const star = (size, fill = '#DBA84F') => `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${starPath(12, 12, 11.5)}" fill="${fill}"/></svg>`;
 export const tricky = (fill = '#F0694C') => `<svg class="tri" width="22" height="14" viewBox="0 0 22 14"><path d="${gemPath(11, 7, 4.2, 6.5)}${gemPath(3, 7, 2.2, 3.6)}${gemPath(19, 7, 2.2, 3.6)}" fill="${fill}"/></svg>`;
+const CROWN = 'M3 18.5L1.8 7.2L7.2 11.3L12 3.2L16.8 11.3L22.2 7.2L21 18.5z';
+/** Mastered. */
+export const crown = size => `<svg width="${size}" height="${size * .875}" viewBox="0 0 24 21"><path d="${CROWN}" fill="#DBA84F" stroke="#DBA84F" stroke-width="1.2" stroke-linejoin="round" class="gold-line"/><path class="jewel" d="${gemPath(12, 13.5, 2.3, 3.6)}" fill="#D24A28"/></svg>`;
+/** Mastered and still marked: the star is only an outline now, with the crown inside. */
+export const readyStar = size => `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><path d="${starPath(16, 16, 14.8)}" fill="#1B1310" stroke="#DBA84F" stroke-width="1.7" stroke-dasharray="3.4 2.2"/><path d="${CROWN}" transform="translate(7.2 7.6) scale(.73)" fill="#DBA84F" stroke="#DBA84F" stroke-linejoin="round"/></svg>`;
 export const gem = (w, h, fill = '#C8432A') => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${gemPath(w / 2, h / 2, w / 2, h / 2)}" fill="${fill}"/></svg>`;
 
 const ICONS = {
