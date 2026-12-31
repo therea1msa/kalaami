@@ -6,6 +6,7 @@ import { words, finishEdit } from './words.js';
 import { bulk, bulkBlurred, bulkHidden } from './bulk.js';
 import { round, leaveRound } from './rounds.js';
 import { backup } from './backup.js';
+import { trees } from './grow.js';
 import { choose } from './subsets.js';
 import { t, setLang } from './lang.js';
 import { keepUpToDate, switchIfReady } from './update.js';
@@ -20,6 +21,7 @@ Object.assign(nav, {
     switchIfReady();
   },
   round: (...a) => { hideToast(); round(...a); },
+  trees: () => { hideToast(); trees(); },
   bulk: s => { hideToast(); bulk(s); },
   choose: s => { hideToast(); choose(s); },
   /** Switch the menus, buttons and messages to the chosen language. */

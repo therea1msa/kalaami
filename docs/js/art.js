@@ -47,6 +47,7 @@ export function card(lang, corner, middle, { cy = 250, R = 132, gems = true } = 
 const PICTURES = {
   match: `<svg viewBox="0 0 66 44"><rect x="1.5" y="5" width="28" height="36" rx="6" fill="#1B1310" stroke="#DBA84F" stroke-width="2"/><rect x="36" y="5" width="28" height="36" rx="6" fill="#96220F" stroke="#DBA84F" stroke-width="2"/><path d="${gemPath(15.5, 23, 5, 8)}${gemPath(50, 23, 5, 8)}" fill="#DBA84F"/></svg>`,
   type: `<svg viewBox="0 0 74 44"><rect x="1.5" y="7" width="70" height="32" rx="9" fill="#1B1310" stroke="#DBA84F" stroke-width="2"/><path d="M13 15v16" stroke="#DBA84F" stroke-width="2.5" stroke-linecap="round"/><path d="${gemPath(28, 23, 4, 6)}${gemPath(42, 23, 4, 6)}${gemPath(56, 23, 4, 6)}" fill="#DBA84F" opacity=".75"/></svg>`,
+  patterns: `<svg viewBox="0 0 74 60"><g fill="none" stroke="#DBA84F" stroke-width="2.6" stroke-linecap="round"><path d="M37 45V12M37 40C30 34 22 35 14 31M37 40C44 34 52 35 60 31M37 29C31 23 26 22 20 15M37 29C43 23 48 22 54 15"/></g>${[[37, 8], [18, 13], [56, 13], [11, 30], [63, 30]].map(([x, y], i) => `<path d="${gemPath(x, y, 5, 8)}" fill="${i % 2 ? '#D24A28' : '#DBA84F'}"/>`).join('')}<path d="${starPath(37, 49, 10)}" fill="#96220F" stroke="#DBA84F" stroke-width="1.8"/></svg>`,
 };
 const ARCS = '<path d="M2.5 9.5a14 14 0 0119 0M6 13.5a9 9 0 0112 0M9.5 17a4 4 0 015 0"/><circle cx="12" cy="20.3" r=".8" fill="currentColor"/>';
 /** The sign that says whether something needs the internet. */
@@ -55,7 +56,7 @@ export const netSign = (online, text) => {
   return `<span class="net${online ? ' online' : ''}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">${online ? ARCS
     : `<mask id="${id}"><rect width="24" height="24" fill="#fff" stroke="none"/><path d="M5 2l16 18" stroke="#000" stroke-width="7"/></mask><g mask="url(#${id})">${ARCS}</g><path d="M4 3l16 18"/>`}</svg>${text}</span>`;
 };
-export const gameCard = (lang, name, picture, sign) => card(lang, name[0], `<div class="picture">${PICTURES[picture]}</div><svg class="fill" viewBox="0 0 350 500"><path d="M30 290H320M30 384H320" stroke="#DBA84F" stroke-width="3.5"/></svg><div class="game-name">${name}</div>${sign}`, { cy: 160, R: 112, gems: false });
+export const gameCard = (lang, name, picture, sign, letter = name[0]) => card(lang, letter, `<div class="picture">${PICTURES[picture]}</div><svg class="fill" viewBox="0 0 350 500"><path d="M30 290H320M30 384H320" stroke="#DBA84F" stroke-width="3.5"/></svg><div class="game-name">${name}</div>${sign}`, { cy: 160, R: 112, gems: false });
 
 /** Star with a thin line inside, for Round finished and Backup. */
 export const badge = (size, inner = '') => `<svg width="${size}" height="${size}" viewBox="0 0 230 230"><path d="${starPath(115, 115, 112)}" fill="#7C1A0A" stroke="#DBA84F" stroke-width="3"/><path d="${starPath(115, 115, 101)}" fill="none" stroke="#DBA84F" stroke-width="1.2" opacity=".8"/>${inner}</svg>`;

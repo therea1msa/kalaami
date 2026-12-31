@@ -13,6 +13,10 @@ Flashcards for your own English and Arabic words. A free web app for the iPhone 
 | `docs/js/subsets.js` | Subsets, and the row that picks All, Marked, Tricky, Mastered or a subset |
 | `docs/js/lang.js` | Every text on screen, in English and Arabic |
 | `docs/js/store.js` | Saving words on the phone |
+| `docs/js/trees.js` | The rules of the word patterns game |
+| `docs/js/grow.js` | Its screens |
+| `docs/js/roots.js` | Where it gets its roots: a file in the app today, and the one place to change if they ever come from a server |
+| `docs/data/roots.json` | The 30 roots, their words and the patterns. Progress on the phone is saved by the ids in here, so never change or reuse an id |
 | `docs/js/version.js` | The version number |
 | `docs/sw.js` | Keeps a copy of the app on the phone, so it works offline |
 | `test/` | Checks for the rules, and a walk through the whole app |
