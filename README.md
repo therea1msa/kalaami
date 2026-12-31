@@ -10,7 +10,7 @@ Flashcards for your own English and Arabic words. A free web app for the iPhone 
 |---|---|
 | `docs/` | The whole app, served as is. There is nothing to build |
 | `docs/js/logic.js` | The rules: search, duplicates, checking answers, rounds, backup files |
-| `docs/js/subsets.js` | Subsets, and the row that picks All, Marked, Tricky or a subset |
+| `docs/js/subsets.js` | Subsets, and the row that picks All, Marked, Tricky, Mastered or a subset |
 | `docs/js/lang.js` | Every text on screen, in English and Arabic |
 | `docs/js/store.js` | Saving words on the phone |
 | `docs/js/version.js` | The version number |

@@ -2,7 +2,7 @@
 // English text is the key. Every key needs an Arabic line here, which "npm test" checks.
 export const AR = {
   // Shared
-  English: 'الإنجليزية', Arabic: 'العربية', Home: 'الرئيسية', Words: 'الكلمات', Undo: 'تراجع', Cancel: 'إلغاء', Done: 'تم', Save: 'حفظ', Delete: 'حذف', Close: 'إغلاق', Tricky: 'الصعبة', Marked: 'المميّزة', All: 'الكل',
+  English: 'الإنجليزية', Arabic: 'العربية', Home: 'الرئيسية', Words: 'الكلمات', Undo: 'تراجع', Cancel: 'إلغاء', Done: 'تم', Save: 'حفظ', Delete: 'حذف', Close: 'إغلاق', Tricky: 'الصعبة', Mastered: 'المتقنة', Marked: 'المميّزة', All: 'الكل',
   'What to practice': 'ماذا تراجع', 'App language': 'لغة التطبيق',
   // Home
   Flashcards: 'البطاقات', '{n} a round': '{n} في الجولة', 'Show first': 'تظهر أولًا', Start: 'ابدأ', 'Match up': 'مطابقة', 'Type it': 'كتابة',
@@ -23,6 +23,11 @@ export const AR = {
   'Kept as it was. To remove a word, tap Delete.': 'بقيت الكلمة كما كانت. لإزالتها اضغط «حذف».', 'Deleted {word}': 'حُذفت {word}', 'Tap to flip, swipe for the next word': 'اضغط لقلب البطاقة، واسحب للكلمة التالية',
   'That pair is already on your list': 'هاتان الكلمتان موجودتان في قائمتك', 'Complete, and moved to your words': 'اكتملت، ونُقلت إلى كلماتك',
   'These stay out of flashcards and games until both sides are filled in.': 'لن تظهر هذه الكلمات في البطاقات والألعاب حتى تكتمل اللغتان.',
+  // Mastered
+  'No mastered words yet': 'لا توجد كلمات متقنة بعد', 'No mastered words yet. Get a word right 5 times in a row, over 3 different days.': 'لا توجد كلمات متقنة بعد. أجب عن الكلمة إجابة صحيحة ٥ مرات متتالية، في ٣ أيام مختلفة.',
+  '1 mastered word is ready to unmark': 'كلمة متقنة لم تعد تحتاج إلى نجمة', '{n} mastered words are ready to unmark': 'كلمات متقنة لم تعد تحتاج إلى نجمة: {n}', 'Mastered. Tap to take the star off': 'متقنة. اضغط لإزالة النجمة',
+  'Unmark it': 'إزالة النجمة', 'Unmark both': 'إزالة النجمتين', 'Unmark all': 'إزالة النجوم', 'Star taken off': 'أُزيلت النجمة', 'Stars taken off': 'أُزيلت النجوم', 'Keep the star': 'إبقاء النجمة', 'Keep the stars': 'إبقاء النجوم',
+  'You mastered {word}': 'أتقنت {word}', 'You mastered {n} marked words': 'أتقنت كلمات مميّزة: {n}', 'It’s still marked for more practice.': 'ما زالت مميّزة لتراجعها أكثر.', 'They’re still marked for more practice.': 'ما زالت مميّزة لتراجعها أكثر.',
   // Subsets
   New: 'جديدة', 'New subset': 'مجموعة جديدة', 'Rename subset': 'إعادة تسمية المجموعة', Name: 'الاسم', 'Create, then choose words': 'إنشاء، ثم اختيار الكلمات', Create: 'إنشاء', 'You already have that subset': 'لديك مجموعة بهذا الاسم',
   Egyptian: 'مصري', Sudanese: 'سوداني', Jordanian: 'أردني', Slang: 'عامية', Travel: 'سفر', Formal: 'فصحى', Subsets: 'المجموعات',

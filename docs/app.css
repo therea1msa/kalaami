@@ -151,6 +151,8 @@ svg{display:block;flex:none}
 .chip b{font-weight:600;opacity:.75}
 .chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--on-gold)}
 .chip[aria-pressed=true] path{fill:var(--on-gold)}
+.chip[aria-pressed=true] .gold-line{stroke:var(--on-gold)}
+.chip[aria-pressed=true] .jewel{fill:var(--gold)}
 .chip.dashed{color:var(--gold);border-style:dashed;border-color:var(--gold);background:none}
 .chips.wrap{flex-wrap:wrap;overflow:visible;padding:0}
 .edit .chips{padding:12px 12px 0}
@@ -321,6 +323,11 @@ svg{display:block;flex:none}
 .end h2{font:600 28px/36px var(--en);margin-top:12px}
 .end p{margin:2px 20px 16px}
 .end .row{text-align:start}
+.ready{margin:4px 20px 18px;padding:18px;border-radius:20px;background:var(--card);border:1px solid var(--gold)}
+.ready-top{display:flex;align-items:center;gap:14px;text-align:start}.ready-top svg{flex:none}
+.ready h3{font:600 19px/25px var(--en)}.rtl .ready h3{font-family:var(--ar)}
+.ready p{margin:0;font-size:15px;line-height:21px}
+.ready .acts{margin:14px 0 0;gap:10px}.ready .acts button{margin:0;flex:1;height:46px}
 .end .main{margin-top:22px}.end .quiet{margin-top:12px}
 .end-btns{padding:0 20px}
 

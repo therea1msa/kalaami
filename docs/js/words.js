@@ -1,8 +1,8 @@
 import { state, set, change, update, get, newWord, topOrder } from './store.js';
-import { clean, esc, breakable, isComplete, isTricky, findIn, findDuplicate, pairKey, script, wrapParts } from './logic.js';
+import { clean, esc, breakable, isComplete, isTricky, isReady, findIn, findDuplicate, pairKey, script, wrapParts } from './logic.js';
 import { star, gem, icon, starPath, card } from './art.js';
 import { $, $$, screen, layer, app, actions, show, nav, attrs, toast, hideToast, openLayer, closeLayer, fitCard, swipe, pick, picked, dragClose } from './ui.js';
-import { subset, nameOf, wordsIn, drawChips, toggles, nameSheet, withSet } from './subsets.js';
+import { GROUPS, signOf, subset, nameOf, wordsIn, drawChips, toggles, nameSheet, withSet } from './subsets.js';
 import { t, ui, num, wordCount, quoted, apart } from './lang.js';
 
 const view = { query: '', group: 'all', hide: '', shown: new Set(), fresh: new Set(), editing: null, scroll: 0, popped: null };
@@ -18,7 +18,7 @@ const val = (root, side) => clean($(`input[data-side=${side}]`, root).value);
 export function words(fresh = [], group = view.group) {
   view.fresh = new Set(fresh);
   view.editing = null;
-  view.group = ['all', 'marked', 'tricky'].includes(group) || subset(group) ? group : 'all';
+  view.group = GROUPS.includes(group) || subset(group) ? group : 'all';
   if (fresh.length) { view.query = ''; if (!fresh.every(id => get(id)?.sets?.includes(view.group))) view.group = 'all'; }
   show(`<div class="words-top"><div class="find"><label>${icon('search', 22)}<input type="text" inputmode="search" enterkeyhint="search" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" dir="auto" aria-label="${t('Search')}" value="${esc(view.query)}"><button class="clear" data-do="clear" aria-label="${t('Clear search')}">${icon('x', 22)}</button></label></div>
     <div class="chip-slot"></div>
@@ -59,6 +59,12 @@ export function words(fresh = [], group = view.group) {
     bulk: () => { finishEdit(); nav.bulk(subset(view.group)); },
     backup: () => { finishEdit(); nav.backup(); },
     mark: el => { finishEdit(); const w = get(rowId(el)); if (w) { update(w.id, { marked: !w.marked }); view.popped = w.id; draw(); view.popped = null; } },
+    unmark: () => {
+      finishEdit();
+      const list = wordsIn('marked').filter(isReady), undo = change({ put: list.map(w => ({ ...w, marked: false })) });
+      draw();
+      toast(t(list.length === 1 ? 'Star taken off' : 'Stars taken off'), t('Undo'), () => { undo(); draw(); });
+    },
     reveal: el => { finishEdit(); view.shown.add(rowId(el)); draw(); },
     edit: el => { const id = rowId(el), side = el.lang; finishEdit(); if (get(id)) startEdit(id, side); },
     row: el => { const id = rowId(el); finishEdit(); if (get(id)) popCard(id); },
@@ -148,18 +154,22 @@ function add(side, sure = false) {
 const hit = (w, q) => findIn(w.en, q) || findIn(w.ar, q);
 function visible() {
   const q = clean(view.query);
-  return wordsIn(view.group).filter(w => !q || hit(w, q));
+  const list = wordsIn(view.group).filter(w => !q || hit(w, q));
+  // Under Marked, mastered words come first, because their stars can go.
+  return view.group === 'marked' ? [...list.filter(isReady), ...list.filter(w => !isReady(w))] : list;
 }
 
 const NONE = {
   all: 'Your words will show here.', marked: 'No marked words yet. Tap the red diamond on a word to mark it for more practice.',
   tricky: 'No tricky words yet. Words you keep missing will show here.',
+  mastered: 'No mastered words yet. Get a word right 5 times in a row, over 3 different days.',
 };
 function draw(top = false, see = top) {
-  const all = wordsIn('all').length, total = wordsIn(view.group).length, into = subset(view.group), list = visible(), q = clean(view.query), out = $('.words-list', screen);
+  const all = wordsIn('all').length, total = wordsIn(view.group).length, into = subset(view.group), list = visible(), ready = view.group === 'marked' ? wordsIn('marked').filter(isReady).length : 0, q = clean(view.query), out = $('.words-list', screen);
   $('.find input').placeholder = t('Search {words}', { words: wordCount(total) });
   drawChips($('.chip-slot', screen), view.group, true, see);
-  $('.set-slot', screen).innerHTML = into ? `<div class="note-in"><span>${t('New words go in {name}', { name: apart(esc(nameOf(into))) })}</span><button data-do="choose">${t('Choose words')}</button></div>` : '';
+  $('.set-slot', screen).innerHTML = into ? `<div class="note-in"><span>${t('New words go in {name}', { name: apart(esc(nameOf(into))) })}</span><button data-do="choose">${t('Choose words')}</button></div>`
+    : ready ? `<div class="note-in"><span>${t(ready === 1 ? '1 mastered word is ready to unmark' : '{n} mastered words are ready to unmark', { n: ready })}</span><button data-do="unmark">${t(ready === 1 ? 'Unmark it' : ready === 2 ? 'Unmark both' : 'Unmark all')}</button></div>` : '';
   $('.clear').hidden = !view.query;
   const text = (w, side) => {
     if (view.hide === side && !view.shown.has(w.id)) return `<button class="bar" data-do="reveal" aria-label="${t('Show the ' + NAMES[side])}">${star(15)}</button>`;
@@ -167,7 +177,7 @@ function draw(top = false, see = top) {
     return `<button class="t" ${attrs(side)} data-do="edit">${at ? wrapParts(w[side], i => i >= at[0] && i < at[1], 'gold') : breakable(w[side])}</button>`;
   };
   out.innerHTML = list.map(w => (w.id === view.editing ? editBox(w, toggles(w))
-    : `<div class="row${view.fresh.has(w.id) || (view.hide && view.shown.has(w.id)) ? ' new' : ''}${w.en.length > 17 || w.ar.length > 15 ? ' long' : ''}${isTricky(w) ? ' tricky' : ''}" data-id="${w.id}"><button class="open" data-do="row" aria-label="${t('Show the card')}"></button><div class="s-en">${text(w, 'en')}</div><div class="s-ar">${text(w, 'ar')}</div><button class="mark${view.popped === w.id ? ' pop-mark' : ''}" data-do="mark" aria-label="${t('Mark for more practice')}" aria-pressed="${w.marked}">${w.marked ? star(22) : gem(9, 15, view.fresh.has(w.id) ? '#DBA84F' : undefined)}</button></div>`)).join('')
+    : `<div class="row${view.fresh.has(w.id) || (view.hide && view.shown.has(w.id)) ? ' new' : ''}${w.en.length > 17 || w.ar.length > 15 ? ' long' : ''}${isTricky(w) ? ' tricky' : ''}" data-id="${w.id}"><button class="open" data-do="row" aria-label="${t('Show the card')}"></button><div class="s-en">${text(w, 'en')}</div><div class="s-ar">${text(w, 'ar')}</div><button class="mark${view.popped === w.id ? ' pop-mark' : ''}" data-do="mark" aria-label="${t(isReady(w) ? 'Mastered. Tap to take the star off' : 'Mark for more practice')}" aria-pressed="${w.marked}">${signOf(w, view.fresh.has(w.id) ? '#DBA84F' : undefined)}</button></div>`)).join('')
     || `<div class="none soft">${t(!all ? 'Your words will show here.' : q && total ? 'No words match your search.' : NONE[view.group] || 'No words here yet. Tap Choose words to fill it from your list.')}</div>`;
   if (top) out.scrollTop = 0;
   const n = state.words.length - all;

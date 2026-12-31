@@ -99,6 +99,20 @@ test('tricky: missed at least twice and half the time, and right answers bring a
   x = L.tried(x, true); assert.ok(!L.isTricky(x)); assert.ok(x.marked); assert.equal(x.tries.length, 6);
 });
 
+test('mastered: right 5 times in a row over 3 days, and one miss ends it', () => {
+  let x = w('sun', 'شمس', { marked: true });
+  for (let i = 0; i < 9; i++) x = L.tried(x, true, '2026-12-01');
+  assert.ok(!L.isMastered(x)); // one long day is not enough
+  x = L.tried(x, true, '2026-12-02'); assert.ok(!L.isMastered(x));
+  x = L.tried(x, true, '2026-12-05'); assert.ok(L.isMastered(x)); assert.ok(L.isReady(x)); assert.ok(x.marked); // the star stays
+  const kept = L.readBackup(L.makeBackup([x])).words[0]; assert.ok(L.isMastered(kept));
+  assert.ok(!L.isMastered(L.readBackup(L.makeBackup([{ ...x, day: 'x' }])).words[0]));
+  x = L.tried(x, false, '2026-12-06'); assert.ok(!L.isMastered(x)); assert.ok(!L.isReady(x)); assert.ok(x.marked);
+  for (const d of [6, 7, 8]) x = L.tried(x, true, '2026-12-0' + d);
+  assert.ok(!L.isMastered(x)); // 3 days, but only 3 in a row
+  assert.equal(L.dayKey(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
+});
+
 test('every text on screen has an Arabic version with the same blanks', () => {
   const dir = new URL('../docs/js/', import.meta.url), used = new Set();
   for (const f of readdirSync(dir)) {
@@ -106,7 +120,7 @@ test('every text on screen has an Arabic version with the same blanks', () => {
     // Every quoted text inside a t(...) call, up to its variables. Joined texts like 'Add ' + name are listed below.
     for (const m of code.matchAll(/\bt\(([^{}`]*?)(?:, \{|\))/g)) for (const s of m[1].matchAll(/'([^']*)'|"([^"]*)"/g)) used.add(s[1] ?? s[2]);
   }
-  const parts = /^(|en|ar|all|marked|tricky|Show the |Add |Go to |Type it in )$/;
+  const parts = /^(|en|ar|all|marked|tricky|mastered|Show the |Add |Go to |Type it in )$/;
   for (const p of ['Show the ', 'Add ', 'Go to ', 'Type it in ']) for (const l of ['English', 'Arabic']) used.add(p + l);
   const missing = [...used].filter(s => !parts.test(s) && !AR[s]);
   assert.deepEqual(missing, []);

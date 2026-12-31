@@ -92,6 +92,24 @@ await tab(0); await chip('Café'); await once(true); await once(true); await onc
 assert.deepEqual(await store(s => { const w = s.words.find(x => x.en === 'coffee'); return [w.tries, w.marked]; }), ['00111', true]);
 await tab(1); await chip('All'); assert.equal(await page.locator('.row.tricky').count(), 0);
 
+// Mastered: the crown, the hollow star, taking stars off one by one, all at once, and after a round
+await page.evaluate(async () => {
+  const s = await import('./js/store.js'), L = await import('./js/logic.js');
+  const near = { tries: '1111', streak: 4, days: 2, day: '2020-01-01' }, there = { tries: '11111', streak: 5, days: 3, day: '2020-01-01' }, by = en => s.state.words.find(x => x.en === en);
+  s.change({ put: [{ ...by('coffee'), ...near, marked: true }, { ...by('river'), ...there }, ...['bridge', 'patience', 'library'].map(en => ({ ...by(en), ...there, marked: true }))] });
+});
+await tab(0); await tab(1); await chip('Mastered'); assert.equal(await rows(), 4); await chip('All'); await shot('10-mastered-row');
+await chip('Marked'); await say('3 mastered words are ready to unmark').waitFor(); await shot('11-ready');
+const firstRows = await page.locator('#screen .row .s-en').allInnerTexts(); assert.deepEqual(firstRows.slice(0, 3).sort(), ['bridge', 'library', 'patience']);
+await row('bridge').locator('.mark').tap(); await say('2 mastered words are ready to unmark').waitFor();
+await say('Unmark both').tap(); await say('Stars taken off').waitFor(); assert.equal(await store(s => s.words.filter(x => x.marked && x.streak === 5).length), 0);
+await tap('#toast button'); await say('Unmark both').waitFor();
+await tab(0); await chip('Café'); await say('Start').tap(); await tap('.stage'); await page.waitForTimeout(100); await say('Got it').tap(); await say('You mastered “coffee”').waitFor(); await shot('12-mastered-now');
+await say('Unmark it').tap(); assert.equal(await page.locator('.ready').count(), 0); assert.deepEqual(await store(s => { const x = s.words.find(y => y.en === 'coffee'); return [x.marked, x.streak, x.days]; }), [false, 5, 3]);
+await say('Back to Home').tap(); await chip('Mastered'); await say('5 words', false).waitFor(); await shot('13-home-mastered');
+await chip('Café'); await say('Start').tap(); await tap('.stage'); await page.waitForTimeout(100); await say('Got it').tap(); await say('Round finished').waitFor(); assert.equal(await page.locator('.ready').count(), 0); await say('Back to Home').tap(); // already mastered, so it does not ask
+await once(false); assert.equal(await store(s => s.words.find(y => y.en === 'coffee').streak), 0); // a miss takes the crown off
+
 // Arabic: nothing in English is left on screen, apart from your words, names you typed, and the app's name
 await store(s => { s.words[1].tries = '00'; });
 await tab(0); await tap('.lang [lang=ar]'); await say('ابدأ').waitFor();
@@ -108,6 +126,7 @@ const see = async n => { await page.waitForTimeout(500); await english(n); await
 await chip('الكل'); await see('20-ar-home');
 await page.reload(); await say('ابدأ').waitFor(); // the choice is kept
 await tab(1); await see('21-ar-words');
+await chip('المميّزة'); await see('21b-ar-ready'); await chip('المتقنة'); await see('21c-ar-mastered');
 await chip('مصري'); await see('22-ar-subset'); await say('اختيار الكلمات').tap(); await see('23-ar-choose'); await say('إلغاء').tap();
 await say('+ جديدة').tap(); await see('24-ar-new'); await tap('.sheet .plain'); await page.waitForTimeout(400);
 await chip('الكل'); await row('bridge').locator('.t').first().tap(); await see('25-ar-edit'); await say('حفظ').tap();
@@ -125,16 +144,18 @@ assert.equal((await page.evaluate(async en => (await import('./js/store.js')).st
 await tap('.leave');
 await page.locator('.games button').first().tap(); await tap('.m.en'); await see('31-ar-match'); await tap('.leave');
 await page.locator('.games button').nth(1).tap(); await see('32-ar-type'); await say('إظهار الإجابة').tap(); await see('33-ar-type-shown'); await tap('.leave');
+await page.evaluate(async () => { const s = await import('./js/store.js'), x = s.state.words.find(y => y.en === 'coffee'); s.change({ put: [{ ...x, marked: true, streak: 4, days: 2, day: '2020-01-01' }] }); });
+await chip('Café'); await say('ابدأ').tap(); await tap('.stage'); await say('أعرفها').tap(); await say('إبقاء النجمة').waitFor(); await see('33b-ar-mastered'); await say('إبقاء النجمة').tap(); await say('العودة إلى الرئيسية').tap();
 await chip('Café'); await say('ابدأ').tap(); await tap('.stage'); await say('ما زلت أتعلمها').tap(); await say('انتهت الجولة').waitFor(); await see('34-ar-finished'); await say('العودة إلى الرئيسية').tap();
 await tap('.lang [lang=en]'); await say('Start').waitFor(); await shot('40-back-to-english');
 
 // Backup and restore keep subsets, tricky words and marks
 await tab(1); await page.locator('.links button').nth(1).tap(); await page.evaluate(() => { navigator.canShare = undefined; });
-const before = await store(s => JSON.stringify([s.settings.sets, s.words.map(w => [w.id, w.sets || [], w.tries || '', w.marked])]));
+const before = await store(s => JSON.stringify([s.settings.sets, s.words.map(w => [w.id, w.sets || [], w.tries || '', w.marked, w.streak || 0, w.days || 0])]));
 const [dl] = await Promise.all([page.waitForEvent('download'), say('Save a backup').tap()]), file = await readFile(await dl.path());
 await page.evaluate(() => { indexedDB.deleteDatabase('kalaami'); }); await page.reload(); await say('Add your first word').waitFor();
 await tab(1); await page.locator('.links button').nth(1).tap(); await page.setInputFiles('input[type=file]', { name: 'b.json', mimeType: 'application/json', buffer: file }); await say('Restore my words').tap();
-await chip('Café'); assert.equal(await store(s => JSON.stringify([s.settings.sets, s.words.map(w => [w.id, w.sets || [], w.tries || '', w.marked])])), before);
+await chip('Café'); assert.equal(await store(s => JSON.stringify([s.settings.sets, s.words.map(w => [w.id, w.sets || [], w.tries || '', w.marked, w.streak || 0, w.days || 0])])), before);
 
 assert.deepEqual(errors, []);
 await browser.close();

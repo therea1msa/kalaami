@@ -1,7 +1,7 @@
 // Subsets: named groups of words, such as a dialect. A word can be in several, and is always in All.
 import { state, change, set } from './store.js';
-import { clean, esc, breakable, findIn, fold, isComplete, isTricky } from './logic.js';
-import { star, tricky, icon } from './art.js';
+import { clean, esc, breakable, findIn, fold, isComplete, isTricky, isMastered, isReady } from './logic.js';
+import { star, gem, tricky, crown, readyStar, icon } from './art.js';
 import { $, $$, screen, layer, actions, show, nav, attrs, toast, openLayer, closeLayer, dragClose } from './ui.js';
 import { t, num, wordCount, AR } from './lang.js';
 
@@ -12,13 +12,16 @@ export const subset = id => state.settings.sets.find(s => s.id === id);
 export const nameOf = s => (s.idea ? t(s.idea) : s.name);
 const ideaFor = name => Object.keys(IDEAS).find(k => fold(k) === fold(name) || fold(AR[k]) === fold(name));
 
-/** The complete words in All, Marked, Tricky or one subset. */
-export const wordsIn = group => state.words.filter(w => isComplete(w) && (group === 'all' || (group === 'marked' ? w.marked : group === 'tricky' ? isTricky(w) : w.sets?.includes(group))));
+/** The complete words in All, Marked, Tricky, Mastered or one subset. */
+export const wordsIn = group => state.words.filter(w => isComplete(w) && (group === 'all' || (group === 'marked' ? w.marked : group === 'tricky' ? isTricky(w) : group === 'mastered' ? isMastered(w) : w.sets?.includes(group))));
+export const GROUPS = ['all', 'marked', 'tricky', 'mastered'];
+/** The sign in the middle of a line: marked, mastered, both, or neither. */
+export const signOf = (w, plain) => (isReady(w) ? readyStar(30) : isMastered(w) ? crown(26) : w.marked ? star(22) : gem(9, 15, plain));
 /** What Home practices. Falls back to All if that subset is gone. */
-export const pool = () => (['all', 'marked', 'tricky'].includes(state.settings.pool) || subset(state.settings.pool) ? state.settings.pool : 'all');
+export const pool = () => (GROUPS.includes(state.settings.pool) || subset(state.settings.pool) ? state.settings.pool : 'all');
 
 const chip = (id, on, label, n, mark = '') => `<button class="chip" data-do="group" data-v="${id}" aria-pressed="${on === id}">${mark}<span>${label}</span><b>${num(n)}</b></button>`;
-export const chips = (on, plus = false) => `<div class="chips" role="group" aria-label="${t('What to practice')}">${plus ? `<button class="chip dashed" data-do="newset"><span>+ ${t('New')}</span></button>` : ''}${chip('all', on, t('All'), wordsIn('all').length)}${chip('marked', on, t('Marked'), wordsIn('marked').length, star(14))}${chip('tricky', on, t('Tricky'), wordsIn('tricky').length, tricky())}${state.settings.sets
+export const chips = (on, plus = false) => `<div class="chips" role="group" aria-label="${t('What to practice')}">${plus ? `<button class="chip dashed" data-do="newset"><span>+ ${t('New')}</span></button>` : ''}${chip('all', on, t('All'), wordsIn('all').length)}${chip('marked', on, t('Marked'), wordsIn('marked').length, star(14))}${chip('tricky', on, t('Tricky'), wordsIn('tricky').length, tricky())}${chip('mastered', on, t('Mastered'), wordsIn('mastered').length, crown(16))}${state.settings.sets
   .map(s => chip(s.id, on, esc(nameOf(s)), wordsIn(s.id).length)).join('')}</div>`;
 
 /** Draw the row again without losing its place, and bring the chosen one into view. */

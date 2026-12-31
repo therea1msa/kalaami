@@ -1,20 +1,21 @@
 import { state, set, change, get } from './store.js';
-import { esc, breakable, clean, clock, pickRound, makeBoards, shuffle, checkAnswer, answers, fold, isComplete, isTricky, misses, tried, wrapParts } from './logic.js';
-import { card, icon, star, gem, tricky, badge, matchCard, promptCard } from './art.js';
-import { $, $$, screen, app, actions, show, nav, attrs, fit, fitCard, swipe } from './ui.js';
+import { esc, breakable, clean, clock, pickRound, makeBoards, shuffle, checkAnswer, answers, fold, isComplete, isTricky, isMastered, isReady, misses, tried, wrapParts } from './logic.js';
+import { card, icon, star, readyStar, tricky, badge, matchCard, promptCard } from './art.js';
+import { $, $$, screen, app, actions, show, nav, attrs, toast, fit, fitCard, swipe } from './ui.js';
 import { ROUND } from './home.js';
-import { pool, wordsIn } from './subsets.js';
-import { t, ui, num } from './lang.js';
+import { pool, wordsIn, signOf } from './subsets.js';
+import { t, ui, num, quoted } from './lang.js';
 
 const NAMES = { en: 'English', ar: 'Arabic' };
 const other = side => (side === 'en' ? 'ar' : 'en');
-let stop = () => {};
+let stop = () => {}, before = new Set(); // words already mastered when the round began
 export const leaveRound = () => { stop(); stop = () => {}; };
 
 /** Start a round. `practice` replays exactly the words given. */
 export function round(kind, words, practice = false) {
   leaveRound();
   const list = practice ? shuffle(words) : pickRound(words, ROUND);
+  before = new Set(list.filter(w => isMastered(get(w.id) || w)).map(w => w.id));
   if (list.length) ({ cards, match, type })[kind](list, practice);
 }
 
@@ -35,11 +36,17 @@ function finish(kind, list, missedIds, extra = '') {
   leaveRound();
   const missed = list.filter(w => missedIds.has(w.id)), got = list.length - missed.length;
   practiced(list.map(w => w.id));
+  const ready = list.map(w => get(w.id)).filter(w => w && isReady(w) && !before.has(w.id)), one = ready.length === 1;
+  const ask = ready.length ? `<div class="ready"><div class="ready-top">${readyStar(46)}<div><h3>${one ? t('You mastered {word}', { word: quoted(esc(ready[0][ui])) }) : t('You mastered {n} marked words', { n: ready.length })}</h3><p class="soft">${t(one ? 'It’s still marked for more practice.' : 'They’re still marked for more practice.')}</p></div></div>
+    <div class="acts"><button class="quiet" data-do="keep">${t(one ? 'Keep the star' : 'Keep the stars')}</button><button class="main" data-do="unmark">${t(one ? 'Unmark it' : ready.length === 2 ? 'Unmark both' : 'Unmark all')}</button></div></div>` : '';
   const n = missed.length, line = n ? t(n === 1 ? 'You got {got}. Here is 1 to go over again.' : 'You got {got}. Here are {n} to go over again.', { got, n }) : t('You got every one.');
-  show(`<div class="scroll end"><div class="end-star">${badge(230)}<div><b>${num(got)}</b><span class="gold">${t('of {total}', { total: list.length })}</span></div></div><h2>${t('Round finished')}</h2><p class="soft">${line}${extra ? '<br>' + extra : ''}</p>
-    ${missed.map(w => `<div class="row${w.en.length > 17 || w.ar.length > 15 ? ' long' : ''}"><div class="s-en"><span class="t" lang="en">${breakable(w.en)}</span></div><div class="s-ar"><span class="t" ${attrs('ar')}>${breakable(w.ar)}</span></div><span class="mark">${get(w.id)?.marked ? star(22) : gem(9, 15)}</span></div>`).join('')}
+  show(`<div class="scroll end"><div class="end-star">${badge(230)}<div><b>${num(got)}</b><span class="gold">${t('of {total}', { total: list.length })}</span></div></div><h2>${t('Round finished')}</h2><p class="soft">${line}${extra ? '<br>' + extra : ''}</p>${ask}
+    ${missed.map(w => `<div class="row${w.en.length > 17 || w.ar.length > 15 ? ' long' : ''}"><div class="s-en"><span class="t" lang="en">${breakable(w.en)}</span></div><div class="s-ar"><span class="t" ${attrs('ar')}>${breakable(w.ar)}</span></div><span class="mark">${signOf(get(w.id) || w)}</span></div>`).join('')}
     <div class="end-btns">${missed.length ? `<button class="main" data-do="again">${t(n === 1 ? 'Practice this 1' : 'Practice these {n}', { n })}</button>` : `<button class="main" data-do="more">${t('Start another round')}</button>`}<button class="quiet" data-do="leave">${t('Back to Home')}</button></div></div>`);
+  const answered = () => $('.ready', screen).remove();
   actions(screen, {
+    keep: answered,
+    unmark: () => { change({ put: ready.map(w => ({ ...get(w.id), marked: false })) }); answered(); toast(t(one ? 'Star taken off' : 'Stars taken off')); },
     leave, again: () => round(kind, missed, true),
     more: () => { const next = wordsIn(pool()); if (next.length) round(kind, next); else leave(); },
   });

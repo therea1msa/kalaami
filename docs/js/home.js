@@ -30,7 +30,7 @@ export function home() {
     if (last) {
       drawChips($('.chip-slot', screen), group, false, see);
       $('.count-line', screen).innerHTML = n ? `${wordCount(n)}<br>${t('{n} a round', { n: Math.min(ROUND, n) })}`
-        : esc(t(group === 'marked' ? 'No marked words yet' : group === 'tricky' ? 'No tricky words yet' : 'No words in this subset yet'));
+        : esc(t(group === 'marked' ? 'No marked words yet' : group === 'tricky' ? 'No tricky words yet' : group === 'mastered' ? 'No mastered words yet' : 'No words in this subset yet'));
       $('.hero .main', screen).disabled = !n;
     }
     $$('.games button', screen).forEach(b => { b.disabled = !n; });

@@ -149,11 +149,23 @@ export const misses = w => (w.tries || '').split('0').length - 1;
 export const isTricky = w => misses(w) >= 2 && misses(w) * 2 >= w.tries.length;
 
 /** The word after one more try. Becoming tricky also marks it; the mark then stays until it is tapped off. */
-export function tried(w, ok) {
-  const next = { ...w, tries: ((w.tries || '') + (ok ? 1 : 0)).slice(-TRIES) };
+export function tried(w, ok, today = dayKey()) {
+  const next = { ...w, tries: ((w.tries || '') + (ok ? 1 : 0)).slice(-TRIES), ...climb(w, ok, today) };
   if (isTricky(next) && !isTricky(w)) next.marked = true;
   return next;
 }
+
+// ---------- Mastered words ----------
+
+const STREAK = 5, DAYS = 3;
+/** The date on this phone, such as 2026-12-31. */
+export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** Right answers in a row, and on how many different days. One miss starts both over. */
+const climb = (w, ok, today) => (ok ? { streak: Math.min(STREAK, (w.streak || 0) + 1), days: Math.min(DAYS, (w.days || 0) + (w.day === today ? 0 : 1)), day: today } : { streak: 0, days: 0, day: '' });
+/** Right 5 times in a row, over at least 3 different days. */
+export const isMastered = w => w.streak >= STREAK && w.days >= DAYS;
+/** Marked for more practice, but mastered since. The star waits for you to take it off. */
+export const isReady = w => !!w.marked && isMastered(w);
 
 export const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
@@ -175,9 +187,10 @@ export function readBackup(text) {
     .map(s => ({ id: s.id, name: clean(s.name), ...(typeof s.idea === 'string' && { idea: s.idea }) }));
   const known = new Set(sets.map(s => s.id));
   const words = d.words.filter(w => w && typeof w === 'object')
-    .map(({ sets: inSets, tries, ...w }) => ({
+    .map(({ sets: inSets, tries, streak, days, day, ...w }) => ({
       ...w, id: typeof w.id === 'string' ? w.id : '', en: clean(w.en), ar: clean(w.ar), marked: !!w.marked,
-      ...(/^[01]{1,6}$/.test(tries) && { tries }), ...(Array.isArray(inSets) && { sets: inSets.filter(id => known.has(id)) }),
+      ...(/^[01]{1,6}$/.test(tries) && { tries }),
+      ...(streak >= 1 && days >= 1 && /^\d{4}-\d\d-\d\d$/.test(day) && { streak: Math.min(STREAK, Math.floor(streak)), days: Math.min(DAYS, Math.floor(days)), day }), ...(Array.isArray(inSets) && { sets: inSets.filter(id => known.has(id)) }),
     }))
     .filter(w => w.en || w.ar);
   const best = {};
