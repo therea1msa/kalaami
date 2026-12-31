@@ -1,21 +1,25 @@
 // Bulk Add: rows of split boxes. Type one language all the way down, then the other.
 import { state, change, set, newWord, topOrder } from './store.js';
-import { clean, isComplete, pairKey } from './logic.js';
+import { clean, esc, isComplete, pairKey } from './logic.js';
 import { icon } from './art.js';
-import { $, $$, screen, layer, actions, show, nav, plural, toast, openLayer, closeLayer, dragClose } from './ui.js';
+import { $, $$, screen, layer, actions, show, nav, toast, openLayer, closeLayer, dragClose } from './ui.js';
 import { splitBox } from './words.js';
+import { nameOf, withSet } from './subsets.js';
+import { t, ui, num, wordCount, apart } from './lang.js';
 
 const NAMES = { en: 'English', ar: 'Arabic' };
-let rows, column;
+let rows, column, into;
 
-export function bulk() {
+/** With a subset, the new words go in it too. */
+export function bulk(s) {
+  into = s;
   rows = (state.settings.bulk || []).filter(r => r.en || r.ar);
   rows.push({ en: '', ar: '' });
   column = 'en';
-  show(`<div class="bulk"><div class="bar-top"><button data-do="cancel">Cancel</button><h2>Bulk Add</h2><span></span></div>
-    <div class="cols"><button data-do="col" data-side="en">English<i></i></button><button data-do="col" data-side="ar">Arabic<i></i></button></div>
+  show(`<div class="bulk"><div class="bar-top"><button data-do="cancel">${t('Cancel')}</button><h2>${into ? t('Add to {name}', { name: apart(esc(nameOf(into))) }) : t('Bulk Add')}</h2><span></span></div>
+    <div class="cols"><button data-do="col" data-side="en">${t('English')}<i></i></button><button data-do="col" data-side="ar">${t('Arabic')}<i></i></button></div>
     <div class="scroll rows"></div>
-    <footer><div class="b-typing"><button class="quiet" data-do="cross">${icon('up', 20)}<span></span></button><button class="main" data-do="done">Done</button></div>
+    <footer><div class="b-typing"><button class="quiet" data-do="cross">${icon('up', 20)}<span></span></button><button class="main" data-do="done">${t('Done')}</button></div>
     <div class="b-look"><p class="soft"></p><button class="main" data-do="add"></button></div></footer></div>`);
   rows.forEach(addRow);
   refresh();
@@ -72,36 +76,42 @@ function goTo(side) {
 }
 
 function sortOut() {
-  const keys = new Set(state.words.map(pairKey)), out = { full: [], half: [], skipped: [] };
+  const keys = new Map(state.words.map(w => [pairKey(w), w])), out = { full: [], half: [], skipped: [], join: new Map() };
   for (const r of rows) {
     const w = { en: clean(r.en), ar: clean(r.ar) };
     if (!filled(w)) continue;
     const k = pairKey(w);
-    if (keys.has(k)) out.skipped.push(r); else (isComplete(w) ? out.full : out.half).push(r);
-    keys.add(k);
+    const twin = keys.get(k);
+    if (twin?.id && into && !twin.sets?.includes(into.id)) out.join.set(r, twin);
+    else if (keys.has(k)) out.skipped.push(r);
+    else (isComplete(w) ? out.full : out.half).push(r);
+    if (!twin?.id || out.join.has(r)) keys.set(k, r);
   }
   return out;
 }
 
+const tally = parts => parts.filter(p => p[1]).map(([text, n]) => t(text, { n })).join(ui === 'ar' ? '، ' : ', ');
+
 let saving;
 function refresh() {
-  const { full, half, skipped } = sortOut(), typing = document.activeElement?.closest?.('.b-row');
+  const { full, half, skipped, join } = sortOut(), typing = document.activeElement?.closest?.('.b-row');
   const here = typing && rows[index(typing)];
   els().forEach((el, i) => {
     const r = rows[i], isHalf = half.includes(r) && r !== here && !typing;
     el.classList.toggle('half-done', isHalf);
-    $('p', el).textContent = skipped.includes(r) && r !== here ? 'Already on your list, so it will be skipped'
-      : isHalf ? `No ${clean(r.en) ? 'Arabic' : 'English'} yet, so it will go to Incomplete` : '';
+    $('p', el).textContent = r === here ? '' : skipped.includes(r) ? t('Already on your list, so it will be skipped')
+      : join.has(r) ? t('Already on your list, so it will just join {name}', { name: apart(nameOf(into)) })
+      : isHalf ? t(clean(r.en) ? 'No Arabic yet, so it will go to Incomplete' : 'No English yet, so it will go to Incomplete') : '';
   });
   $$('.cols button', screen).forEach(b => {
-    $('i', b).textContent = rows.filter(r => clean(r[b.dataset.side])).length;
+    $('i', b).textContent = num(rows.filter(r => clean(r[b.dataset.side])).length);
     b.classList.toggle('on', !!typing && b.dataset.side === column);
   });
-  $('.b-typing span', screen).textContent = 'Go to ' + NAMES[column === 'en' ? 'ar' : 'en'];
-  const n = full.length + half.length, count = [full.length && `${full.length} complete`, half.length && `${half.length} incomplete`, skipped.length && `${skipped.length} skipped`].filter(Boolean);
-  $('.b-look p', screen).textContent = count.join(', ') || 'Fill one side all the way down, then the other.';
+  $('.b-typing span', screen).textContent = t('Go to ' + NAMES[column === 'en' ? 'ar' : 'en']);
+  const n = full.length + half.length + join.size, count = tally([['{n} complete', full.length], ['{n} incomplete', half.length], ['{n} joining', join.size], ['{n} skipped', skipped.length]]);
+  $('.b-look p', screen).textContent = count || t('Fill one side all the way down, then the other.');
   const btn = $('.b-look .main', screen);
-  btn.textContent = n ? `Add ${plural(n, 'word')}` : 'Add words';
+  btn.textContent = n ? t('Add {words}', { words: wordCount(n) }) : t('Add words');
   btn.disabled = !n;
   clearTimeout(saving);
   saving = setTimeout(keep, 400);
@@ -117,16 +127,16 @@ function cancel() {
   document.activeElement.blur();
   const n = rows.filter(filled).length;
   if (!n) return leave();
-  openLayer(`<div class="scrim" data-do="stay"></div><section class="sheet"><h2>Leave Bulk Add?</h2><p class="soft">${n === 1 ? 'The row you typed is' : `The ${n} rows you typed are`} not on your list yet.</p><button class="main" data-do="stay">Keep typing</button><button class="danger" data-do="drop">Throw ${n === 1 ? 'it' : 'them'} away</button></section>`,
+  openLayer(`<div class="scrim" data-do="stay"></div><section class="sheet"><h2>${t('Leave Bulk Add?')}</h2><p class="soft">${t('What you typed is not on your list yet.')}</p><button class="main" data-do="stay">${t('Keep typing')}</button><button class="danger" data-do="drop">${t('Throw it away')}</button></section>`,
     { stay: closeLayer, drop: () => leave() });
   dragClose($('.sheet', layer), 'y', closeLayer);
 }
 
 function add() {
-  const { full, half, skipped } = sortOut(), all = [...full, ...half], top = topOrder() + all.length;
-  const put = all.map((r, i) => newWord(clean(r.en), clean(r.ar), top - i)); // the first row ends up at the top
-  const undo = change({ put });
+  const { full, half, skipped, join } = sortOut(), all = [...full, ...half], top = topOrder() + all.length;
+  const put = all.map((r, i) => newWord(clean(r.en), clean(r.ar), top - i)).map(w => (into ? withSet(w, into.id) : w)); // the first row ends up at the top
+  const undo = change({ put: [...put, ...[...join.values()].map(w => withSet(w, into.id))] });
   leave(put.map(w => w.id));
-  const text = [full.length && `${full.length} added`, half.length && `${half.length} incomplete`, skipped.length && `${skipped.length} skipped`].filter(Boolean).join(', ');
-  toast(text, 'Undo', () => { undo(); nav.go('words'); });
+  const text = tally([['{n} added', full.length], ['{n} incomplete', half.length], ['{n} joined', join.size], ['{n} skipped', skipped.length]]);
+  toast(text, t('Undo'), () => { undo(); nav.go('words'); });
 }

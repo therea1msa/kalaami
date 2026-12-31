@@ -2,7 +2,7 @@
 const DB = 'kalaami', VERSION = 1;
 let db, queue = Promise.resolve(), onFail = () => {}, askedToKeep = false;
 
-export const state = { words: [], settings: { first: 'en', pool: 'all', typeTo: 'ar', best: {}, lastBackup: null } };
+export const state = { words: [], settings: { first: 'en', pool: 'all', typeTo: 'ar', best: {}, lastBackup: null, sets: [], ui: 'en' } };
 
 const done = tx => new Promise((ok, no) => { tx.oncomplete = ok; tx.onabort = tx.onerror = () => no(tx.error); });
 
@@ -57,6 +57,9 @@ export function change({ put = [], del = [] }) {
   if (!askedToKeep) { askedToKeep = true; navigator.storage?.persist?.().catch(() => {}); }
   return () => change({ put: before, del: put.map(w => w.id).filter(id => !had.has(id)) });
 }
+
+/** Resolves once everything changed so far is on the phone. */
+export const saved = () => queue;
 
 export function set(patch) {
   Object.assign(state.settings, patch);

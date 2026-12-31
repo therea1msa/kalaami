@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import * as L from '../docs/js/logic.js';
+import { AR } from '../docs/js/lang.js';
 
 const w = (en, ar, x = {}) => ({ id: en + ar, en, ar, marked: false, ...x });
 const cut = (t, q) => { const r = L.findIn(t, q); return r && t.slice(...r); };
@@ -73,6 +75,10 @@ test('backup round trip, and refusing other files', () => {
   const b = L.readBackup(L.makeBackup(list, { 24: 90 }));
   assert.deepEqual(b.words, list.map(({ order, ...x }) => x));
   assert.deepEqual(b.best, { 24: 90 });
+  const sets = [{ id: 'a', name: 'Egyptian', idea: 'Egyptian' }];
+  const c = L.readBackup(L.makeBackup([w('sun', 'شمس', { sets: ['a', 'gone'], tries: '010' }), w('sea', 'بحر', { tries: 'x' })], {}, new Date(), sets));
+  assert.deepEqual([c.sets, c.words[0].sets, c.words[0].tries, c.words[1].tries], [sets, ['a'], '010', undefined]);
+  assert.deepEqual(L.joinSets([{ id: 'b', name: 'egyptian' }], [...sets, { id: 'z', name: 'Slang' }]), { sets: [{ id: 'b', name: 'egyptian' }, { id: 'z', name: 'Slang' }], to: { a: 'b', z: 'z' } });
   for (const bad of ['', '[]', 'null', '{"words":[]}', '{"app":"kalaaMi","format":2,"words":[]}']) assert.throws(() => L.readBackup(bad));
   assert.deepEqual(L.missingFrom([w('Sun', 'شَمس')], b.words).map(x => x.en), ['moon']);
 });
@@ -81,4 +87,30 @@ test('text is escaped, and Arabic stays joined across a highlight', () => {
   assert.equal(L.wrapParts('<b>', () => false, 'x'), '&#60;b&#62;');
   assert.equal(L.wrapParts('بيت', i => i === 1, 'x'), 'ب\u200D<span class="x">\u200Dي\u200D</span>\u200Dت');
   assert.equal(L.wrapParts('دار', i => i === 1, 'x'), 'د<span class="x">ا</span>ر');
+});
+
+test('tricky: missed at least twice and half the time, and right answers bring a word back', () => {
+  let x = w('sun', 'شمس');
+  x = L.tried(x, false); assert.ok(!L.isTricky(x)); assert.ok(!x.marked);
+  x = L.tried(x, false); assert.ok(L.isTricky(x)); assert.ok(x.marked);
+  x = L.tried({ ...x, marked: false }, false); assert.ok(!x.marked); // a star tapped off stays off while the word is still tricky
+  for (let i = 0; i < 3; i++) x = L.tried({ ...x, marked: true }, true);
+  assert.ok(L.isTricky(x)); assert.equal(L.misses(x), 3);
+  x = L.tried(x, true); assert.ok(!L.isTricky(x)); assert.ok(x.marked); assert.equal(x.tries.length, 6);
+});
+
+test('every text on screen has an Arabic version with the same blanks', () => {
+  const dir = new URL('../docs/js/', import.meta.url), used = new Set();
+  for (const f of readdirSync(dir)) {
+    const code = readFileSync(new URL(f, dir), 'utf8');
+    // Every quoted text inside a t(...) call, up to its variables. Joined texts like 'Add ' + name are listed below.
+    for (const m of code.matchAll(/\bt\(([^{}`]*?)(?:, \{|\))/g)) for (const s of m[1].matchAll(/'([^']*)'|"([^"]*)"/g)) used.add(s[1] ?? s[2]);
+  }
+  const parts = /^(|en|ar|all|marked|tricky|Show the |Add |Go to |Type it in )$/;
+  for (const p of ['Show the ', 'Add ', 'Go to ', 'Type it in ']) for (const l of ['English', 'Arabic']) used.add(p + l);
+  const missing = [...used].filter(s => !parts.test(s) && !AR[s]);
+  assert.deepEqual(missing, []);
+  assert.ok(used.size > 100);
+  const blanks = s => (s.match(/\{\w+\}/g) || []).sort().join();
+  for (const [en, ar] of Object.entries(AR)) if (en !== 'Practice these {n}' ) assert.ok(!en.includes('Here ') ? blanks(en) === blanks(ar) : ar.includes('{got}'), en);
 });

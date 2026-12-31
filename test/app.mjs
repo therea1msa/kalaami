@@ -34,6 +34,7 @@ const shot = async n => { await page.waitForTimeout(420); await page.screenshot(
 const tap = (s, o) => page.locator(s).first().tap(o);
 const say = (t, exact = true) => page.getByText(t, { exact }).first();
 const texts = s => page.locator(s).allTextContents();
+const chip = name => page.locator('.chips .chip', { hasText: name }).first().tap();
 const enter = () => page.keyboard.press('Enter');
 const type = t => page.keyboard.type(t);
 const focused = () => page.evaluate(() => document.activeElement.dataset.side || document.activeElement.tagName);
@@ -79,7 +80,7 @@ await tap('.find input'); await type('مدرسه');
 assert.deepEqual(await texts('.row .t[lang=en]'), ['school']);
 await page.fill('.find input', 'ar'); await shot('03-search'); await tap('.clear'); await page.evaluate(() => document.activeElement.blur());
 await tap('.row .mark'); assert.equal(await page.locator('.mark[aria-pressed=true]').count(), 4);
-await tap('.round-btn'); assert.equal(await page.locator('.row').count(), 4); await shot('04-marked'); await tap('.round-btn');
+await chip('Marked'); assert.equal(await page.locator('.row').count(), 4); await shot('04-marked'); await chip('All');
 await say('Hide Arabic').tap(); await tap('.row:nth-child(3) .bar'); await shot('05-hidden');
 await say('Show both').tap();
 await say('moon').tap(); assert.equal(await focused(), 'en');
@@ -113,7 +114,7 @@ await say('Add 3 words').tap(); await say('2 added, 1 incomplete, 1 skipped').wa
 assert.deepEqual((await texts('.row .t[lang=en]')).slice(0, 3), ['cloud', 'rain', 'bridge']);
 
 // Home and flashcards
-await tap('#tabs button'); assert.equal(await page.locator('.about').innerText(), 'v1.1.1\n© 2026 kalaaMi, a Red Ace Venture'); await shot('15-home');
+await tap('#tabs button'); assert.equal(await page.locator('.about').innerText(), 'v1.2.0\n© 2026 kalaaMi, a Red Ace Venture'); await shot('15-home');
 await say('Start').tap(); await shot('16-card'); await tap('.stage'); await shot('17-card-back');
 const starred = () => page.evaluate(async () => (await import('./js/store.js')).state.words.filter(w => w.marked).length);
 const before = await starred(); await page.evaluate(async () => { const s = await import('./js/store.js'); const n = document.querySelector('.stage .word').textContent; const w = s.state.words.find(x => x.en === n); window.wasMarked = w.marked; });
@@ -157,7 +158,7 @@ const saved = L.readBackup(await readFile(await dl.path(), 'utf8'));
 assert.equal(saved.words.length, 31); assert.equal(saved.words[0].en, 'cloud');
 await page.waitForFunction(async () => (await navigator.serviceWorker.ready) && (await caches.keys()).length === 1);
 await page.reload(); server.close(); server.closeAllConnections(); await ctx.setOffline(true);
-await page.reload(); await say('Flashcards').waitFor(); await say('All 29').waitFor(); await shot('28-offline');
+await page.reload(); await say('Flashcards').waitFor(); await say('29 words', false).waitFor(); await shot('28-offline');
 assert.ok(await page.evaluate(() => document.fonts.check('600 20px "El Messiri"')));
 
 assert.deepEqual(errors, []);

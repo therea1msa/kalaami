@@ -1,43 +1,47 @@
 import { state, set } from './store.js';
-import { esc, breakable, isComplete } from './logic.js';
+import { esc, breakable } from './logic.js';
 import { VERSION } from './version.js';
-import { card, gameCard, logo, star } from './art.js';
-import { $, $$, screen, actions, show, nav, plural, attrs, fitCard, pick, picked } from './ui.js';
+import { card, gameCard, logo, netSign } from './art.js';
+import { $, $$, screen, actions, show, nav, attrs, fitCard, pick, picked } from './ui.js';
+import { pool, wordsIn, drawChips } from './subsets.js';
+import { t, ui, num, wordCount } from './lang.js';
 
 export const ROUND = 24;
 
 export function home() {
-  const words = state.words.filter(isComplete), marked = words.filter(w => w.marked), last = words[0];
-  const { first, pool } = state.settings;
-  const choice = (label, key, options) => `<div class="choice"><span>${label}</span>${pick(label, key, options, state.settings[key])}</div>`;
+  const last = wordsIn('all')[0], offline = netSign(false, t('Works offline'));
   const word = lang => (last ? `<div class="word" ${attrs(lang)}>${breakable(last[lang])}</div>` : '');
   const plus = '<svg class="fill" viewBox="0 0 350 500"><path d="M175 214v72M139 250h72" stroke="#DBA84F" stroke-width="9" stroke-linecap="round"/></svg>';
-  const game = (kind, lang, name) => `<button class="card-box" data-do="game" data-kind="${kind}" aria-label="${name}"${last ? '' : ' disabled'}>${gameCard(lang, name, kind)}</button>`;
+  const game = (kind, lang, name) => `<button class="card-box" data-do="game" data-kind="${kind}" aria-label="${name}. ${t('Works offline')}">${gameCard(lang, name, kind, offline)}</button>`;
+  const to = (code, label, name) => `<button data-do="ui" data-v="${code}" lang="${code}" aria-label="${name}" aria-pressed="${ui === code}">${label}</button>`;
 
-  show(`<div class="scroll home"><h1>kalaaMi</h1><section class="hero"><div class="hero-top"><div><h2>Flashcards</h2><div class="soft">${last
-    ? `${plural(words.length, 'word')}<br><span class="size">${Math.min(ROUND, pool === 'marked' ? marked.length : words.length)} a round</span>` : 'No words yet'}</div></div>
-    <div class="fan" aria-hidden="true"><div class="card-box back">${card('ar', last ? 1 : '', word('ar'))}</div><div class="card-box front">${card('en', last ? 1 : '', last ? word('en') : plus)}</div></div></div>
-    ${last ? choice('Show first', 'first', [['en', 'English'], ['ar', 'Arabic']])
-      + choice('Words', 'pool', [['all', 'All ' + words.length], ['marked', star(14) + 'Marked ' + marked.length]])
-      + `<button class="main" data-do="start"${pool === 'marked' && !marked.length ? ' disabled style="opacity:.4"' : ''}>Start</button>`
-      : '<p>Every word you add becomes a card. Your latest one will show here.</p><button class="main" data-do="add">Add your first word</button>'}
-    </section><div class="games">${game('match', 'en', 'Match up')}${game('type', 'ar', 'Type it')}</div>
-    <footer class="about soft"><div>v${VERSION}</div><div>${logo(18)}© 2026 kalaaMi, a Red Ace Venture</div></footer></div>`, { tabs: true });
+  show(`<div class="scroll home"><div class="lang" role="group" aria-label="${t('App language')}">${to('en', 'EN', 'English')}${to('ar', 'ع', 'العربية')}</div><h1 lang="en">kalaaMi</h1>${last ? '<div class="chip-slot"></div>' : ''}
+    <section class="hero"><div class="hero-top"><div><h2>${t('Flashcards')}</h2><div class="soft count-line">${t('No words yet')}</div>${offline}</div>
+    <div class="fan" aria-hidden="true"><div class="card-box back">${card('ar', last ? num(1) : '', word('ar'))}</div><div class="card-box front">${card('en', last ? num(1) : '', last ? word('en') : plus)}</div></div></div>
+    ${last ? `<div class="choice"><span>${t('Show first')}</span>${pick(t('Show first'), 'first', [['en', t('English')], ['ar', t('Arabic')]], state.settings.first)}</div><button class="main" data-do="start">${t('Start')}</button>`
+      : `<p>${t('Every word you add becomes a card. Your latest one will show here.')}</p><button class="main" data-do="add">${t('Add your first word')}</button>`}
+    </section><div class="games">${game('match', 'en', t('Match up'))}${game('type', 'ar', t('Type it'))}</div>
+    <footer class="about soft" lang="en" dir="ltr"><div>v${VERSION}</div><div>${logo(18)}© 2026 kalaaMi, a Red Ace Venture</div></footer></div>`, { tabs: true });
   $$('.fan .word').forEach(fitCard);
 
-  const chosen = () => (state.settings.pool === 'marked' ? marked : words);
-  const choose = key => el => {
-    set({ [key]: el.dataset.v });
-    picked(el);
-    $('.size', screen).textContent = `${Math.min(ROUND, chosen().length)} a round`;
-    const go = $('.hero .main', screen);
-    go.disabled = !chosen().length;
-    go.style.opacity = go.disabled ? .4 : '';
+  /** The chosen group decides what flashcards and both games practice. */
+  const paint = see => {
+    const group = pool(), n = wordsIn(group).length;
+    if (last) {
+      drawChips($('.chip-slot', screen), group, false, see);
+      $('.count-line', screen).innerHTML = n ? `${wordCount(n)}<br>${t('{n} a round', { n: Math.min(ROUND, n) })}`
+        : esc(t(group === 'marked' ? 'No marked words yet' : group === 'tricky' ? 'No tricky words yet' : 'No words in this subset yet'));
+      $('.hero .main', screen).disabled = !n;
+    }
+    $$('.games button', screen).forEach(b => { b.disabled = !n; });
   };
+  paint();
   actions(screen, {
-    first: choose('first'), pool: choose('pool'),
-    start: () => nav.round('cards', chosen()),
-    game: el => nav.round(el.dataset.kind, words),
+    group: el => { set({ pool: el.dataset.v }); paint(true); },
+    first: el => { set({ first: el.dataset.v }); picked(el); },
+    ui: el => { if (el.dataset.v !== ui) { set({ ui: el.dataset.v }); nav.language(); nav.go('home'); } },
+    start: () => nav.round('cards', wordsIn(pool())),
+    game: el => nav.round(el.dataset.kind, wordsIn(pool())),
     add: () => { nav.go('words'); $('.add input', screen).focus(); },
   });
 }

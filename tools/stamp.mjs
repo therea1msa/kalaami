@@ -1,4 +1,4 @@
-// Lists every app file in docs/sw.js, with a version made from their contents.
+// Lists every app file in docs/sw.js with a fingerprint of its contents, and a version made from all of them.
 // Run "npm run stamp" after changing anything in docs/. "--check" only reports.
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -10,7 +10,7 @@ const files = readdirSync(root, { recursive: true, withFileTypes: true }).filter
   .map(f => relative(root, join(f.parentPath, f.name)))
   .filter(f => f !== 'sw.js' && !f.startsWith('.') && !f.endsWith('.txt')).sort();
 const old = readFileSync(sw, 'utf8');
-const listed = old.replace(/^const VERSION = .*$/m, "const VERSION = '';").replace(/^const FILES = .*$/m, `const FILES = ${JSON.stringify(files)};`);
+const listed = old.replace(/^const VERSION = .*$/m, "const VERSION = '';").replace(/^const FILES = .*$/m, `const FILES = ${JSON.stringify(Object.fromEntries(files.map(f => [f, createHash('sha256').update(readFileSync(join(root, f))).digest('hex').slice(0, 16)])))};`);
 const hash = createHash('sha256').update(listed);
 for (const f of files) hash.update(readFileSync(join(root, f)));
 const text = listed.replace("const VERSION = '';", `const VERSION = '${hash.digest('hex').slice(0, 12)}';`);

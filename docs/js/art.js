@@ -10,10 +10,11 @@ export const gemPath = (x, y, w, h) => {
 };
 
 export const star = (size, fill = '#DBA84F') => `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${starPath(12, 12, 11.5)}" fill="${fill}"/></svg>`;
+export const tricky = (fill = '#F0694C') => `<svg class="tri" width="22" height="14" viewBox="0 0 22 14"><path d="${gemPath(11, 7, 4.2, 6.5)}${gemPath(3, 7, 2.2, 3.6)}${gemPath(19, 7, 2.2, 3.6)}" fill="${fill}"/></svg>`;
 export const gem = (w, h, fill = '#C8432A') => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${gemPath(w / 2, h / 2, w / 2, h / 2)}" fill="${fill}"/></svg>`;
 
 const ICONS = {
-  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16.5 16.5L21 21', x: 'M6 6l12 12M18 6L6 18',
+  check: 'M4 12l6 6L20 6', search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16.5 16.5L21 21', x: 'M6 6l12 12M18 6L6 18',
   bulk: 'M4 6h11M4 12h11M4 18h7M18 13v8M14 17h8', down: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', list: 'M4 6h16M4 12h16M4 18h16', up: 'M12 19V6M6 12l6-6 6 6', swap: 'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',
 };
@@ -42,7 +43,14 @@ const PICTURES = {
   match: `<svg viewBox="0 0 66 44"><rect x="1.5" y="5" width="28" height="36" rx="6" fill="#1B1310" stroke="#DBA84F" stroke-width="2"/><rect x="36" y="5" width="28" height="36" rx="6" fill="#96220F" stroke="#DBA84F" stroke-width="2"/><path d="${gemPath(15.5, 23, 5, 8)}${gemPath(50, 23, 5, 8)}" fill="#DBA84F"/></svg>`,
   type: `<svg viewBox="0 0 74 44"><rect x="1.5" y="7" width="70" height="32" rx="9" fill="#1B1310" stroke="#DBA84F" stroke-width="2"/><path d="M13 15v16" stroke="#DBA84F" stroke-width="2.5" stroke-linecap="round"/><path d="${gemPath(28, 23, 4, 6)}${gemPath(42, 23, 4, 6)}${gemPath(56, 23, 4, 6)}" fill="#DBA84F" opacity=".75"/></svg>`,
 };
-export const gameCard = (lang, name, picture) => card(lang, name[0], `<div class="picture">${PICTURES[picture]}</div><svg class="fill" viewBox="0 0 350 500"><path d="M30 290H320M30 384H320" stroke="#DBA84F" stroke-width="3.5"/></svg><div class="game-name">${name}</div>`, { cy: 160, R: 112, gems: false });
+const ARCS = '<path d="M2.5 9.5a14 14 0 0119 0M6 13.5a9 9 0 0112 0M9.5 17a4 4 0 015 0"/><circle cx="12" cy="20.3" r=".8" fill="currentColor"/>';
+/** The sign that says whether something needs the internet. */
+export const netSign = (online, text) => {
+  const id = 'w' + uid++;
+  return `<span class="net${online ? ' online' : ''}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">${online ? ARCS
+    : `<mask id="${id}"><rect width="24" height="24" fill="#fff" stroke="none"/><path d="M5 2l16 18" stroke="#000" stroke-width="7"/></mask><g mask="url(#${id})">${ARCS}</g><path d="M4 3l16 18"/>`}</svg>${text}</span>`;
+};
+export const gameCard = (lang, name, picture, sign) => card(lang, name[0], `<div class="picture">${PICTURES[picture]}</div><svg class="fill" viewBox="0 0 350 500"><path d="M30 290H320M30 384H320" stroke="#DBA84F" stroke-width="3.5"/></svg><div class="game-name">${name}</div>${sign}`, { cy: 160, R: 112, gems: false });
 
 /** Star with a thin line inside, for Round finished and Backup. */
 export const badge = (size, inner = '') => `<svg width="${size}" height="${size}" viewBox="0 0 230 230"><path d="${starPath(115, 115, 112)}" fill="#7C1A0A" stroke="#DBA84F" stroke-width="3"/><path d="${starPath(115, 115, 101)}" fill="none" stroke="#DBA84F" stroke-width="1.2" opacity=".8"/>${inner}</svg>`;
