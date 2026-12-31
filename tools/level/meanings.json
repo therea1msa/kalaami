@@ -1,0 +1,168 @@
+{
+ "about": "Every Level up word. A word goes online only when a speaker has checked it (ok: true). Run npm run level after a change.",
+ "sets": [
+  {"id": "now", "en": "now", "ar": "الآن", "words": [
+    {"place": "sudanese", "ar": "هسع", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "دلوقتي", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "هلأ", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "الحين", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "هسه", "source": null, "ok": false},
+    {"place": "standard", "ar": "الآن", "source": null, "ok": false},
+    {"place": "news", "ar": "حاليًا", "source": null, "ok": false},
+    {"place": "official", "ar": "في الوقت الراهن", "source": null, "ok": false}
+  ]},
+  {"id": "want", "en": "I want", "ar": "أريد", "words": [
+    {"place": "sudanese", "ar": "داير", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "عايز", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "بدي", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "أبغى", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "أريد", "source": null, "ok": false},
+    {"place": "standard", "ar": "أريد", "source": null, "ok": false},
+    {"place": "official", "ar": "أرغب في", "source": null, "ok": false}
+  ]},
+  {"id": "what", "en": "what", "ar": "ماذا", "words": [
+    {"place": "sudanese", "ar": "شنو", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "إيه", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "شو", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "شنو", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "شنو", "source": null, "ok": false},
+    {"place": "standard", "ar": "ماذا", "source": null, "ok": false}
+  ]},
+  {"id": "why", "en": "why", "ar": "لماذا", "words": [
+    {"place": "sudanese", "ar": "ليه", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "ليه", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "ليش", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "ليش", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "ليش", "source": null, "ok": false},
+    {"place": "standard", "ar": "لماذا", "source": null, "ok": false},
+    {"place": "official", "ar": "لأي سبب", "source": null, "ok": false}
+  ]},
+  {"id": "where", "en": "where", "ar": "أين", "words": [
+    {"place": "sudanese", "ar": "وين", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "فين", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "وين", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "وين", "source": null, "ok": false},
+    {"place": "iraqi", "ar": "وين", "source": null, "ok": false},
+    {"place": "standard", "ar": "أين", "source": null, "ok": false}
+  ]},
+  {"id": "lot", "en": "a lot", "ar": "كثيرًا", "words": [
+    {"place": "sudanese", "ar": "شديد", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "كتير", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "كتير", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "وايد", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "هواية", "source": null, "ok": false},
+    {"place": "standard", "ar": "كثيرًا", "source": null, "ok": false},
+    {"place": "news", "ar": "بشكل كبير", "source": null, "ok": false},
+    {"place": "official", "ar": "على نطاق واسع", "source": null, "ok": false}
+  ]},
+  {"id": "good", "en": "good", "ar": "جيد", "words": [
+    {"place": "sudanese", "ar": "كويس", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "كويس", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "منيح", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "زين", "source": null, "ok": false},
+    {"place": "iraqi", "ar": "خوش", "source": null, "ok": false},
+    {"place": "standard", "ar": "جيد", "source": null, "ok": false},
+    {"place": "news", "ar": "إيجابي", "source": null, "ok": false}
+  ]},
+  {"id": "bad", "en": "bad", "ar": "سيئ", "words": [
+    {"place": "sudanese", "ar": "كعب", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "وحش", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "عاطل", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "شين", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "مو زين", "source": null, "ok": false},
+    {"place": "standard", "ar": "سيئ", "source": null, "ok": false},
+    {"place": "news", "ar": "سلبي", "source": null, "ok": false}
+  ]},
+  {"id": "money", "en": "money", "ar": "مال", "words": [
+    {"place": "sudanese", "ar": "قروش", "source": "The Sudanist", "ok": false},
+    {"place": "egyptian", "ar": "فلوس", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "مصاري", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "فلوس", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "فلوس", "source": null, "ok": false},
+    {"place": "standard", "ar": "مال", "source": null, "ok": false},
+    {"place": "news", "ar": "أموال", "source": null, "ok": false},
+    {"place": "official", "ar": "مبلغ مالي", "source": null, "ok": false}
+  ]},
+  {"id": "went", "en": "he went", "ar": "ذهب", "words": [
+    {"place": "sudanese", "ar": "مشى", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "راح", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "راح", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "راح", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "راح", "source": null, "ok": false},
+    {"place": "standard", "ar": "ذهب", "source": null, "ok": false},
+    {"place": "news", "ar": "توجّه", "source": null, "ok": false}
+  ]},
+  {"id": "looked", "en": "he looked", "ar": "نظر", "words": [
+    {"place": "sudanese", "ar": "عاين", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "بص", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "تطلّع", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "طالع", "source": null, "ok": false},
+    {"place": "iraqi", "ar": "باوع", "source": null, "ok": false},
+    {"place": "standard", "ar": "نظر", "source": null, "ok": false},
+    {"place": "official", "ar": "اطّلع", "source": null, "ok": false}
+  ]},
+  {"id": "spoke", "en": "he spoke", "ar": "تكلّم", "words": [
+    {"place": "sudanese", "ar": "اتكلم", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "اتكلم", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "حكى", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "تكلم", "source": null, "ok": false},
+    {"place": "iraqi", "ar": "حچى", "source": null, "ok": false},
+    {"place": "standard", "ar": "تكلّم", "source": null, "ok": false},
+    {"place": "news", "ar": "تحدّث", "source": null, "ok": false},
+    {"place": "official", "ar": "أدلى بتصريح", "source": null, "ok": false}
+  ]},
+  {"id": "child", "en": "child", "ar": "طفل", "words": [
+    {"place": "sudanese", "ar": "شافع", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "عيل", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "ولد", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "ياهل", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "جاهل", "source": null, "ok": false},
+    {"place": "standard", "ar": "طفل", "source": null, "ok": false},
+    {"place": "official", "ar": "قاصر", "source": null, "ok": false}
+  ]},
+  {"id": "tomorrow", "en": "tomorrow", "ar": "غدًا", "words": [
+    {"place": "sudanese", "ar": "بكرة", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "بكرة", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "بكرة", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "باچر", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "باچر", "source": null, "ok": false},
+    {"place": "standard", "ar": "غدًا", "source": null, "ok": false},
+    {"place": "news", "ar": "يوم غد", "source": null, "ok": false}
+  ]},
+  {"id": "also", "en": "also", "ar": "أيضًا", "words": [
+    {"place": "sudanese", "ar": "برضو", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "كمان", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "كمان", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "بعد", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "هم", "source": null, "ok": false},
+    {"place": "standard", "ar": "أيضًا", "source": null, "ok": false},
+    {"place": "official", "ar": "كذلك", "source": null, "ok": false}
+  ]},
+  {"id": "this-way", "en": "like this", "ar": "هكذا", "words": [
+    {"place": "sudanese", "ar": "كده", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "كده", "source": null, "ok": false},
+    {"place": "levantine", "ar": "هيك", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "چذي", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "هيچ", "source": null, "ok": false},
+    {"place": "standard", "ar": "هكذا", "source": null, "ok": false},
+    {"place": "official", "ar": "على هذا النحو", "source": null, "ok": false}
+  ]},
+  {"id": "beautiful", "en": "beautiful", "ar": "جميل", "words": [
+    {"place": "sudanese", "ar": "سمح", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "حلو", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "حلو", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "حلو", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "حلو", "source": null, "ok": false},
+    {"place": "standard", "ar": "جميل", "source": null, "ok": false},
+    {"place": "news", "ar": "رائع", "source": null, "ok": false}
+  ]},
+  {"id": "shoes", "en": "shoes", "ar": "حذاء", "words": [
+    {"place": "sudanese", "ar": "جزمة", "source": null, "ok": false},
+    {"place": "egyptian", "ar": "جزمة", "source": "Wiktionary", "ok": false},
+    {"place": "levantine", "ar": "كندرة", "source": "Wiktionary", "ok": false},
+    {"place": "gulf", "ar": "جوتي", "source": "Wiktionary", "ok": false},
+    {"place": "iraqi", "ar": "قندرة", "source": null, "ok": false},
+    {"place": "standard", "ar": "حذاء", "source": null, "ok": false}
+  ]}
+ ]
+}

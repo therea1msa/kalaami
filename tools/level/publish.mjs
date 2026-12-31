@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { canPlay, goals } from '../../docs/js/levels.js';
 
 const args = process.argv.slice(2), out = args.includes('--out') ? args[args.indexOf('--out') + 1] : fileURLToPath(new URL('../../docs/online/level/', import.meta.url));
-const { sets } = JSON.parse(readFileSync(new URL('words.json', import.meta.url), 'utf8'));
+const { sets } = JSON.parse(readFileSync(new URL('meanings.json', import.meta.url), 'utf8'));
 const ready = sets.map(s => ({ id: s.id, en: s.en, ar: s.ar, words: s.words.filter(w => w.ok || args.includes('--all')).map(({ place, ar }) => ({ place, ar })) }))
   .filter(s => s.words.filter(w => !['standard', 'news', 'official'].includes(w.place)).length >= 3 && canPlay(s));
 const files = { 'index.json': { sets: ready.map(s => ({ id: s.id, en: s.en, ar: s.ar, goals: goals(s) })) }, ...Object.fromEntries(ready.map(s => [s.id + '.json', s])) };
