@@ -35,7 +35,7 @@ export function card(lang, corner, middle, { cy = 250, R = 132, gems = true } = 
   const quiet = (x, y) => `<path d="${starPath(x, y, 92)}" fill="${c.star}" opacity=".6"/><path d="${starPath(x, y, 80)}" fill="none" stroke="${G}" opacity=".28"/>`;
   const mark = corner === '' ? '' : `<b>${corner}</b>`;
   const side = `${mark}${gem(28, 38, c.gem)}`;
-  return `<div class="card" style="background:${c.bg};color:${c.ink}"><svg class="fill" viewBox="0 0 350 500"><clipPath id="${id}"><rect x="12" y="12" width="326" height="476" rx="15"/></clipPath><g clip-path="url(#${id})">${quiet(338, 12)}${quiet(12, 488)}</g><rect x="12" y="12" width="326" height="476" rx="15" fill="none" stroke="${G}" stroke-width="1.5"/><path d="${starPath(175, cy, R)}" fill="${c.star}" stroke="${G}" stroke-width="1.8"/><path d="${starPath(175, cy, R * .917)}" fill="none" stroke="${G}" stroke-width=".9" opacity=".7"/>${gems ? row(80) + row(420) : ''}</svg><div class="corner">${side}</div><div class="corner turned">${side}</div>${middle}</div>`;
+  return `<div class="card" style="background:${c.bg};color:${c.ink}"><svg class="fill" viewBox="0 0 350 500"><clipPath id="${id}"><rect x="12" y="12" width="326" height="476" rx="15"/></clipPath><g clip-path="url(#${id})">${quiet(338, 12)}${quiet(12, 488)}</g><rect x="12" y="12" width="326" height="476" rx="15" fill="none" stroke="${G}" stroke-width="1.5"/><path d="${starPath(175, cy, R)}" fill="${c.star}" stroke="${G}" stroke-width="1.8"/><path d="${starPath(175, cy, R * .917)}" fill="none" stroke="${G}" stroke-width=".9" opacity=".7"/>${gems ? row(80) + row(420) : ''}</svg><div class="corner">${side}</div><div class="corner low">${side}</div>${middle}</div>`;
 }
 
 const PICTURES = {

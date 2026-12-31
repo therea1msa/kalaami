@@ -6,7 +6,9 @@
   --red:#96220F;--red-dark:#7C1A0A;--red-mark:#C8432A;--red-miss:#F0694C;--red-text:#FF9A80;--red-text-bg:#F59A84;
   --text:#FBEFDD;--text-red-card:#FFF6E8;--muted:#CDB4A0;--placeholder:#B39A88;--placeholder-red:#E2B8A6;
   --en:"El Messiri",serif;--ar:"Noto Naskh Arabic","El Messiri",serif;
-  --top:max(env(safe-area-inset-top),12px);--home:max(env(safe-area-inset-bottom),14px);--tab-h:calc(50px + var(--home));
+  /* In icons added with the old "black-translucent" setting, the page runs under the status bar and iOS blurs down to 40px below it,
+     whatever the page does. There, everything starts below the blur. In icons without it the inset is 0, and #edge stops the blur. */
+  --blur:min(env(safe-area-inset-top),40px);--top:max(env(safe-area-inset-top) + var(--blur),12px);--home:max(env(safe-area-inset-bottom),14px);--tab-h:calc(50px + var(--home));
   --ease:cubic-bezier(.32,.72,0,1);--spring:cubic-bezier(.3,1.35,.45,1);
 }
 [hidden]{display:none!important}
@@ -67,7 +69,8 @@ svg{display:block;flex:none}
 .corner{position:absolute;left:calc(22*var(--u));top:calc(24*var(--u));width:calc(40*var(--u));display:flex;flex-direction:column;align-items:center;gap:calc(2*var(--u))}
 .corner b{font:600 calc(40*var(--u))/1 var(--en);white-space:nowrap}
 .corner svg{width:calc(28*var(--u));height:calc(38*var(--u))}
-.corner.turned{left:auto;top:auto;right:calc(22*var(--u));bottom:calc(24*var(--u));transform:rotate(180deg)}
+.corner.low{left:auto;top:auto;right:calc(22*var(--u));bottom:calc(24*var(--u));flex-direction:column-reverse}
+.corner.low b{position:relative;top:calc(5*var(--u))}
 .word{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);line-height:1.3}
 .word[lang=ar]{top:50.6%;line-height:1.5}
 .nb{white-space:nowrap}
@@ -78,8 +81,8 @@ svg{display:block;flex:none}
 .game-name{position:absolute;left:0;right:0;top:calc(301*var(--u));font:700 calc(66*var(--u))/calc(80*var(--u)) var(--en);letter-spacing:-.01em;color:var(--gold-name);white-space:nowrap}
 
 /* Home */
-.home{padding-bottom:12px}
-.home h1{text-align:center;font:600 36px/44px var(--en);margin:4px 0 8px}
+.home{padding-bottom:calc(12px - var(--blur)*.2)}
+.home h1{text-align:center;font:600 36px/44px var(--en);margin:4px 0 calc(8px - var(--blur)*.15)}
 .hero{margin:0 20px 14px;border-radius:24px;border:1px solid var(--gold);background:var(--card);padding:16px 18px 18px;overflow:hidden}
 .hero-top{display:flex;justify-content:space-between;height:184px}
 .hero h2{font:600 26px/34px var(--en);padding-top:30px;margin-bottom:4px}
@@ -97,8 +100,8 @@ svg{display:block;flex:none}
 .games button:active{transform:scale(.95)}
 .games :disabled{opacity:.3}
 
-.about{margin-top:14px;font-size:12px;line-height:18px;text-align:center}
-.about div+div{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:5px}
+.about{margin-top:calc(14px - var(--blur)*.2);font-size:12px;line-height:18px;text-align:center}
+.about div+div{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:calc(5px - var(--blur)*.1)}
 
 /* Words */
 .words-top{flex:none}
