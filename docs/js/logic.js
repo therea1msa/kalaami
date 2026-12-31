@@ -141,13 +141,27 @@ export function makeBoards(words, size = 6) {
   return boards;
 }
 
+// ---------- Tricky words ----------
+
+const TRIES = 6;
+export const misses = w => (w.tries || '').split('0').length - 1;
+/** Missed at least twice, and at least half the time, over the last few tries. Right answers bring a word back off. */
+export const isTricky = w => misses(w) >= 2 && misses(w) * 2 >= w.tries.length;
+
+/** The word after one more try. Becoming tricky also marks it; the mark then stays until it is tapped off. */
+export function tried(w, ok) {
+  const next = { ...w, tries: ((w.tries || '') + (ok ? 1 : 0)).slice(-TRIES) };
+  if (isTricky(next) && !isTricky(w)) next.marked = true;
+  return next;
+}
+
 export const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 
 // ---------- Backup ----------
 
-export function makeBackup(words, best = {}, now = new Date()) {
+export function makeBackup(words, best = {}, now = new Date(), sets = []) {
   return JSON.stringify({
-    app: 'kalaaMi', format: 1, savedAt: now.toISOString(), best,
+    app: 'kalaaMi', format: 1, savedAt: now.toISOString(), best, sets,
     words: words.map(({ order, ...w }) => w), // newest first, so the order is the order in the file
   }, null, 1);
 }
@@ -157,12 +171,18 @@ export function readBackup(text) {
   const d = JSON.parse(String(text).replace(/^\uFEFF/, ''));
   if (d?.app !== 'kalaaMi' || !Array.isArray(d.words)) throw new Error('Not a kalaaMi backup');
   if (d.format > 1) throw new Error('Made by a newer kalaaMi');
+  const sets = (Array.isArray(d.sets) ? d.sets : []).filter(s => typeof s?.id === 'string' && s.id && clean(s.name))
+    .map(s => ({ id: s.id, name: clean(s.name), ...(typeof s.idea === 'string' && { idea: s.idea }) }));
+  const known = new Set(sets.map(s => s.id));
   const words = d.words.filter(w => w && typeof w === 'object')
-    .map(w => ({ ...w, id: typeof w.id === 'string' ? w.id : '', en: clean(w.en), ar: clean(w.ar), marked: !!w.marked }))
+    .map(({ sets: inSets, tries, ...w }) => ({
+      ...w, id: typeof w.id === 'string' ? w.id : '', en: clean(w.en), ar: clean(w.ar), marked: !!w.marked,
+      ...(/^[01]{1,6}$/.test(tries) && { tries }), ...(Array.isArray(inSets) && { sets: inSets.filter(id => known.has(id)) }),
+    }))
     .filter(w => w.en || w.ar);
   const best = {};
   for (const [k, v] of Object.entries(d.best || {})) if (/^\d+$/.test(k) && v > 0) best[k] = v;
-  return { words, best, savedAt: isNaN(Date.parse(d.savedAt)) ? null : new Date(d.savedAt) };
+  return { words, best, sets, savedAt: isNaN(Date.parse(d.savedAt)) ? null : new Date(d.savedAt) };
 }
 
 /** Words in the backup that are not on the list, by id or by both sides being the same. */
@@ -174,6 +194,17 @@ export function missingFrom(current, backup) {
     keys.add(k);
     return true;
   });
+}
+
+/** Bring subsets from a backup next to the ones here. The same name means the same subset. */
+export function joinSets(mine, theirs) {
+  const sets = [...mine], to = {};
+  for (const s of theirs) {
+    const same = sets.find(x => x.id === s.id || (x.idea && x.idea === s.idea) || fold(x.name) === fold(s.name));
+    if (!same) sets.push(s);
+    to[s.id] = (same || s).id;
+  }
+  return { sets, to };
 }
 
 // ---------- Text on screen ----------

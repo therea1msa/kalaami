@@ -1,4 +1,4 @@
-import { load } from './store.js';
+import { load, state } from './store.js';
 import { icon } from './art.js';
 import { $, $$, app, screen, actions, nav, toast, hideToast } from './ui.js';
 import { home } from './home.js';
@@ -6,23 +6,31 @@ import { words, finishEdit } from './words.js';
 import { bulk, bulkBlurred, bulkHidden } from './bulk.js';
 import { round, leaveRound } from './rounds.js';
 import { backup } from './backup.js';
+import { choose } from './subsets.js';
+import { t, setLang } from './lang.js';
 import { keepUpToDate, switchIfReady } from './update.js';
 
 const tabs = $('#tabs');
 Object.assign(nav, {
-  go(name, fresh) {
+  go(name, ...more) {
     finishEdit();
     leaveRound();
-    ({ home, words })[name](fresh);
+    ({ home, words })[name](...more);
     $$('button', tabs).forEach(b => (b.dataset.v === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
     switchIfReady();
   },
   round: (...a) => { hideToast(); round(...a); },
-  bulk: () => { hideToast(); bulk(); },
+  bulk: s => { hideToast(); bulk(s); },
+  choose: s => { hideToast(); choose(s); },
+  /** Switch the menus, buttons and messages to the chosen language. */
+  language() {
+    hideToast();
+    setLang(state.settings.ui);
+    tabs.innerHTML = [['home', 'home', 'Home'], ['words', 'list', 'Words']]
+      .map(([v, i, text]) => `<button data-do="go" data-v="${v}">${icon(i, 24)}<span>${t(text)}</span></button>`).join('');
+  },
   backup: () => { hideToast(); backup(); },
 });
-tabs.innerHTML = [['home', 'home', 'Home'], ['words', 'list', 'Words']]
-  .map(([v, i, text]) => `<button data-do="go" data-v="${v}">${icon(i, 24)}<span>${text}</span></button>`).join('');
 actions(tabs, {
   go: el => {
     // Tapping the tab you're on goes back to the top, like other iPhone apps.
@@ -62,14 +70,15 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) bulkH
 
 try {
   await Promise.all([
-    load(() => toast('Couldn’t save that. Close kalaaMi, open it again and check your last change.', '', null, 12000)),
+    load(() => toast(t('Couldn’t save that. Close kalaaMi, open it again and check your last change.'), '', null, 12000)),
     // Text is measured to fit the cards, so the fonts have to be ready first.
     document.fonts.load('600 20px "El Messiri"', 'a'), document.fonts.load('700 20px "Noto Naskh Arabic"', 'ا'),
   ]);
   measure();
+  nav.language();
   nav.go('home');
 } catch (e) {
   console.error(e);
-  screen.innerHTML = '<div class="none">kalaaMi couldn’t open your words. Nothing was changed. Close the app and open it again.</div>';
+  screen.innerHTML = `<div class="none">${t('kalaaMi couldn’t open your words. Nothing was changed. Close the app and open it again.')}</div>`;
 }
 keepUpToDate();

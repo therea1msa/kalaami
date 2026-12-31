@@ -1,31 +1,31 @@
 import { state, change, set, bottomOrder } from './store.js';
-import { isComplete, makeBackup, readBackup, missingFrom } from './logic.js';
+import { isComplete, makeBackup, readBackup, missingFrom, joinSets } from './logic.js';
 import { badge } from './art.js';
-import { $, screen, actions, show, nav, plural, toast, openLayer, closeLayer, dragClose, layer } from './ui.js';
+import { $, screen, actions, show, nav, toast, openLayer, closeLayer, dragClose, layer } from './ui.js';
+import { t, num, day, wordCount } from './lang.js';
 
-const day = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(new Date(d).getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });
 
 export function backup() {
   const all = state.words, full = all.filter(isComplete).length;
   const fact = (k, v) => `<div><dt>${k}</dt><dd>${v}</dd></div>`;
-  show(`<div class="bar-top"><button data-do="done">Done</button><h2>Backup</h2><span></span></div><div class="scroll backup">${badge(190, '<path d="M115 73v58M91 109l24 24 24-24M80 153h70" fill="none" stroke="#FBEFDD" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>')}
-    <h2>Your words live only on this iPhone</h2><p class="soft">Save a copy now and then, so you can get them back if iOS ever clears them.</p>
-    <dl class="facts">${fact('Words', full)}${fact('Incomplete', all.length - full)}${fact('Marked words', all.filter(w => w.marked).length)}${fact('Last backup', state.settings.lastBackup ? day(state.settings.lastBackup) : 'Never')}</dl>
-    <button class="main" data-do="save"${all.length ? '' : ' disabled style="opacity:.4"'}>Save a backup</button><button class="quiet" data-do="open">Restore from a backup</button>
+  show(`<div class="bar-top"><button data-do="done">${t('Done')}</button><h2>${t('Backup')}</h2><span></span></div><div class="scroll backup">${badge(190, '<path d="M115 73v58M91 109l24 24 24-24M80 153h70" fill="none" stroke="#FBEFDD" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>')}
+    <h2>${t('Your words live only on this iPhone')}</h2><p class="soft">${t('Save a copy now and then, so you can get them back if iOS ever clears them.')}</p>
+    <dl class="facts">${fact(t('Words'), num(full))}${fact(t('Incomplete'), num(all.length - full))}${fact(t('Marked words'), num(all.filter(w => w.marked).length))}${fact(t('Last backup'), state.settings.lastBackup ? day(state.settings.lastBackup) : t('Never'))}</dl>
+    <button class="main" data-do="save"${all.length ? '' : ' disabled style="opacity:.4"'}>${t('Save a backup')}</button><button class="quiet" data-do="open">${t('Restore from a backup')}</button>
     <input type="file" hidden accept=".json,application/json,text/plain"></div>`);
   const file = $('input[type=file]', screen);
   file.onchange = async () => {
     const f = file.files[0];
     file.value = '';
     if (!f) return;
-    try { ask(readBackup(await f.text())); } catch { toast('That file isn’t a kalaaMi backup'); }
+    try { ask(readBackup(await f.text())); } catch { toast(t('That file isn’t a kalaaMi backup')); }
   };
   actions(screen, { done: () => nav.go('words'), save, open: () => file.click() });
 }
 
 async function save() {
   const now = new Date(), stamp = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-  const file = new File([makeBackup(state.words, state.settings.best, now)], `kalaaMi backup ${stamp}.json`, { type: 'application/json' });
+  const file = new File([makeBackup(state.words, state.settings.best, now, state.settings.sets)], `kalaaMi backup ${stamp}.json`, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); } catch (e) {
       if (e.name === 'AbortError') return; // closed without saving
@@ -45,30 +45,34 @@ function download(file) {
 
 function ask(b) {
   const mine = state.words.length, extra = missingFrom(state.words, b.words);
-  if (!b.words.length) return toast('That backup has no words in it');
-  const info = `It has ${plural(b.words.length, 'word')}${b.savedAt ? `, saved on ${day(b.savedAt)}` : ''}.`;
+  if (!b.words.length) return toast(t('That backup has no words in it'));
+  const words = wordCount(b.words.length), info = b.savedAt ? t('It has {words}, saved on {day}.', { words, day: day(b.savedAt) }) : t('It has {words}.', { words });
   const put = (list, order, taken = new Set()) => list.map((w, i) => {
     const id = w.id && !taken.has(w.id) ? w.id : crypto.randomUUID();
     taken.add(id);
     return { created: Date.now(), ...w, id, order: order - i };
   });
-  const finish = (undo, text) => { closeLayer(); nav.go('words'); toast(text, 'Undo', () => { undo(); nav.go('words'); }, 10000); };
+  const finish = (undo, text) => { closeLayer(); nav.go('words'); toast(text, t('Undo'), () => { undo(); set({ sets: before }); nav.go('words'); }, 10000); };
+  const before = state.settings.sets;
   const best = () => set({ best: { ...b.best, ...state.settings.best } });
-  openLayer(`<div class="scrim" data-do="cancel"></div><section class="sheet"><h2>Restore this backup?</h2><p class="soft">${info} Your list has ${mine ? plural(mine, 'word') : 'no words'} now.</p>
-    ${mine ? '<button class="main" data-do="merge">Add only the missing words</button><button class="danger" data-do="replace">Replace my whole list</button>' : '<button class="main" data-do="replace">Restore my words</button>'}
-    <button class="plain" data-do="cancel">Cancel</button></section>`, {
+  openLayer(`<div class="scrim" data-do="cancel"></div><section class="sheet"><h2>${t('Restore this backup?')}</h2><p class="soft">${info} ${mine ? t('Your list has {words} now.', { words: wordCount(mine) }) : t('Your list has no words now.')}</p>
+    ${mine ? `<button class="main" data-do="merge">${t('Add only the missing words')}</button><button class="danger" data-do="replace">${t('Replace my whole list')}</button>` : `<button class="main" data-do="replace">${t('Restore my words')}</button>`}
+    <button class="plain" data-do="cancel">${t('Cancel')}</button></section>`, {
     cancel: closeLayer,
     merge: () => {
-      if (!extra.length) { closeLayer(); return toast('Every word in it is already on your list'); }
-      const undo = change({ put: put(extra, bottomOrder(), new Set(state.words.map(w => w.id))) });
+      if (!extra.length) { closeLayer(); return toast(t('Every word in it is already on your list')); }
+      const { sets, to } = joinSets(before, b.sets);
+      set({ sets });
+      const undo = change({ put: put(extra.map(w => (w.sets ? { ...w, sets: [...new Set(w.sets.map(id => to[id]))] } : w)), bottomOrder(), new Set(state.words.map(w => w.id))) });
       best();
-      finish(undo, `${plural(extra.length, 'word')} added`);
+      finish(undo, t('{words} added', { words: wordCount(extra.length) }));
     },
     replace: () => {
       const list = put(b.words, b.words.length), keep = new Set(list.map(w => w.id));
+      set({ sets: b.sets });
       const undo = change({ put: list, del: state.words.map(w => w.id).filter(id => !keep.has(id)) });
       best();
-      finish(undo, `${plural(list.length, 'word')} restored`);
+      finish(undo, t('{words} restored', { words: wordCount(list.length) }));
     },
   });
   dragClose($('.sheet', layer), 'y', closeLayer);

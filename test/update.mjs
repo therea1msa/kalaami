@@ -57,7 +57,7 @@ if (start) { // how an older version picks up a new one
   assert.equal(await page.locator('.words-list .row').count(), 1); console.log('ok: waits while a word is being typed');
   await page.evaluate(() => document.activeElement.blur()); await settle();
   await page.locator('#tabs button').first().click(); await version('B');
-  await page.getByText('All 1').waitFor(); console.log('ok: switches on Home, and the word is kept');
+  await page.getByText('1 word', { exact: false }).first().waitFor(); console.log('ok: switches on Home, and the word is kept');
 
   await page.getByText('Start', { exact: true }).click(); live = 'c'; await comeBack(); await settle();
   assert.equal(await page.locator('.r-top h2').innerText(), '1 of 1'); console.log('ok: waits during a round');
@@ -71,6 +71,6 @@ if (start) { // how an older version picks up a new one
   await comeBack(); await settle(); assert.equal(await shown(), 'vC'); console.log('ok: refuses a half-released version');
   stale = ''; await comeBack(); await version('B'); console.log('ok: takes it once it is complete');
   await ctx.setOffline(true); await open(); assert.equal(await shown(), 'vB'); await settle();
-  await page.getByText('All 1').waitFor(); console.log('ok: still opens with no internet');
+  await page.getByText('1 word', { exact: false }).first().waitFor(); console.log('ok: still opens with no internet');
 }
 await browser.close(); server.close();

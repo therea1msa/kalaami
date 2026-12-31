@@ -1,2 +1,2 @@
 // The one place the version number lives.
-export const VERSION = '1.1.1';
+export const VERSION = '1.2.0';

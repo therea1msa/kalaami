@@ -10,6 +10,8 @@ Flashcards for your own English and Arabic words. A free web app for the iPhone 
 |---|---|
 | `docs/` | The whole app, served as is. There is nothing to build |
 | `docs/js/logic.js` | The rules: search, duplicates, checking answers, rounds, backup files |
+| `docs/js/subsets.js` | Subsets, and the row that picks All, Marked, Tricky or a subset |
+| `docs/js/lang.js` | Every text on screen, in English and Arabic |
 | `docs/js/store.js` | Saving words on the phone |
 | `docs/js/version.js` | The version number |
 | `docs/sw.js` | Keeps a copy of the app on the phone, so it works offline |
@@ -21,9 +23,9 @@ Flashcards for your own English and Arabic words. A free web app for the iPhone 
 npm start          # open http://localhost:8080
 npm run stamp      # after any change in docs/, so phones fetch the new version
 npm test           # the rules
-npm run test:app   # the whole app, needs Playwright; pictures go to test-output/
+npm run test:app   # the whole app, both languages, needs Playwright; pictures go to test-output/
 ```
 
-A phone fetches a new version the next time the app is opened with internet, and shows it the time after that.
+The app looks for a new version when it opens or comes back to the front, and switches to it by itself on Home.
 
 Fonts: El Messiri and Noto Naskh Arabic, under the SIL Open Font License (`docs/fonts/`).

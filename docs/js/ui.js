@@ -1,10 +1,10 @@
 // Small helpers shared by the screens.
 import { esc } from './logic.js';
+import { ui } from './lang.js';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const screen = $('#screen'), layer = $('#layer');
-export const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 export const attrs = lang => `lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"`;
 
 /** Run the function named in data-do when something inside root is tapped. */
@@ -35,14 +35,16 @@ export function closeLayer(now = false) {
 export function dragClose(el, axis, close) {
   let from = null, d = 0, at = 0, active = false;
   const other = axis === 'x' ? 'y' : 'x', pos = (e, a) => (a === 'x' ? e.clientX : e.clientY);
+  // The side panel sits on the right, or on the left in Arabic.
+  const sign = axis === 'x' && ui === 'ar' ? -1 : 1;
   let start;
   el.addEventListener('pointerdown', e => { if (e.isPrimary && !e.target.closest('input')) { from = pos(e, axis); start = pos(e, other); at = e.timeStamp; d = 0; active = false; } });
   el.addEventListener('pointermove', e => {
     if (from === null) return;
-    d = Math.max(0, pos(e, axis) - from);
+    d = Math.max(0, (pos(e, axis) - from) * sign);
     if (!active && (d < 10 || Math.abs(pos(e, other) - start) > d)) return;
     if (!active) { active = true; el.style.animation = 'none'; el.style.transition = 'none'; try { el.setPointerCapture(e.pointerId); } catch {} }
-    el.style.transform = `translate${axis.toUpperCase()}(${d}px)`;
+    el.style.transform = `translate${axis.toUpperCase()}(${d * sign}px)`;
   });
   const end = e => {
     if (from === null) return;
@@ -50,7 +52,7 @@ export function dragClose(el, axis, close) {
     if (!active) return;
     el.addEventListener('click', c => c.stopPropagation(), { capture: true, once: true });
     el.style.transition = 'transform .28s cubic-bezier(.32,.72,0,1)';
-    if (e.type === 'pointerup' && (d > 110 || d / (e.timeStamp - at) > .5)) { el.style.transform = `translate${axis.toUpperCase()}(100%)`; close(); }
+    if (e.type === 'pointerup' && (d > 110 || d / (e.timeStamp - at) > .5)) { el.style.transform = `translate${axis.toUpperCase()}(${sign * 100}%)`; close(); }
     else el.style.transform = '';
   };
   el.addEventListener('pointerup', end);

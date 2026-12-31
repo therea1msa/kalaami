@@ -1,7 +1,7 @@
 // Keeps a full copy of the app on the phone, so it works with no internet.
 // The next two lines are written by tools/stamp.mjs.
-const VERSION = '75aed6cb9e75';
-const FILES = {"app.css":"b0ebb77e1cefb37d","fonts/ElMessiri-variable.ttf":"5d58d5259d2acccc","fonts/NotoNaskhArabic-variable.ttf":"67b5a525a661b607","icons/icon-180.png":"e40a616b33b1ed72","icons/icon-192.png":"e2431754fe74b9a9","icons/icon-512.png":"584f3b18f0c8ea7f","index.html":"9a5439ea3ea22572","js/art.js":"054f1200c37a1984","js/backup.js":"b8a1555444e1cbc5","js/bulk.js":"8b3018cd9d61bac9","js/home.js":"59220f50baf52976","js/logic.js":"5bae48b7ce917864","js/main.js":"0ee3e749cfba2b40","js/rounds.js":"132c1984a8a82225","js/store.js":"8f83cec670ca48ce","js/ui.js":"0a13e55be3184ca1","js/update.js":"9d9dbc3186538e53","js/version.js":"2ba4dc10ce90cb19","js/words.js":"7d4df5ed2b8ef25c","manifest.webmanifest":"2394f5c2b77441ba"};
+const VERSION = '0111fb336ef2';
+const FILES = {"app.css":"355d4b055863a095","fonts/ElMessiri-variable.ttf":"5d58d5259d2acccc","fonts/NotoNaskhArabic-variable.ttf":"67b5a525a661b607","icons/icon-180.png":"e40a616b33b1ed72","icons/icon-192.png":"e2431754fe74b9a9","icons/icon-512.png":"584f3b18f0c8ea7f","index.html":"9a5439ea3ea22572","js/art.js":"ac7021ef9d550ae2","js/backup.js":"c55a4b99d8b0b010","js/bulk.js":"e639a746010df4b8","js/home.js":"612f8e59fc5210e2","js/lang.js":"ce5a249f78173ab9","js/logic.js":"b3ee65c6b0850f2d","js/main.js":"1e7768f40214a41e","js/rounds.js":"949c109e95e2fc6e","js/store.js":"f49f1896f6080693","js/subsets.js":"c108203602869987","js/ui.js":"e5d4f60b9d91018d","js/update.js":"9d9dbc3186538e53","js/version.js":"0e8f30520eece385","js/words.js":"795125e258d42b07","manifest.webmanifest":"2394f5c2b77441ba"};
 const PREFIX = 'kalaami-files-', CACHE = PREFIX + VERSION;
 
 self.addEventListener('install', e => e.waitUntil(

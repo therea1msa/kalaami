@@ -2,7 +2,7 @@
 const DB = 'kalaami', VERSION = 1;
 let db, queue = Promise.resolve(), onFail = () => {}, askedToKeep = false;
 
-export const state = { words: [], settings: { first: 'en', pool: 'all', typeTo: 'ar', best: {}, lastBackup: null } };
+export const state = { words: [], settings: { first: 'en', pool: 'all', typeTo: 'ar', best: {}, lastBackup: null, sets: [], ui: 'en' } };
 
 const done = tx => new Promise((ok, no) => { tx.oncomplete = ok; tx.onabort = tx.onerror = () => no(tx.error); });
 
