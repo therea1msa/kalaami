@@ -1,4 +1,4 @@
-import { state, set, change, get } from './store.js';
+import { state, set, change, get, update } from './store.js';
 import { esc, breakable, clean, clock, pickRound, makeBoards, shuffle, checkAnswer, answers, fold, isComplete, wrapParts } from './logic.js';
 import { card, icon, star, gem, badge, matchCard, promptCard } from './art.js';
 import { $, $$, screen, app, actions, show, nav, attrs, fit, fitCard, swipe } from './ui.js';
@@ -32,7 +32,7 @@ function finish(kind, list, missedIds, extra = '') {
   practiced(list.map(w => w.id));
   const line = missed.length ? `You got ${got}. Here ${missed.length === 1 ? 'is 1' : `are ${missed.length}`} to go over again.` : 'You got every one.';
   show(`<div class="scroll end"><div class="end-star">${badge(230)}<div><b>${got}</b><span class="gold">of ${list.length}</span></div></div><h2>Round finished</h2><p class="soft">${line}${extra ? '<br>' + extra : ''}</p>
-    ${missed.map(w => `<div class="row${w.en.length > 17 || w.ar.length > 15 ? ' long' : ''}"><div class="s-en"><span class="t" lang="en">${esc(w.en)}</span></div><div class="s-ar"><span class="t" ${attrs('ar')}>${esc(w.ar)}</span></div><span class="mark">${get(w.id)?.marked ? star(26) : gem(10, 16)}</span></div>`).join('')}
+    ${missed.map(w => `<div class="row${w.en.length > 17 || w.ar.length > 15 ? ' long' : ''}"><div class="s-en"><span class="t" lang="en">${breakable(w.en)}</span></div><div class="s-ar"><span class="t" ${attrs('ar')}>${breakable(w.ar)}</span></div><span class="mark">${get(w.id)?.marked ? star(22) : gem(9, 15)}</span></div>`).join('')}
     <div class="end-btns">${missed.length ? `<button class="main" data-do="again">Practice ${missed.length === 1 ? 'this 1' : `these ${missed.length}`}</button>` : '<button class="main" data-do="more">Start another round</button>'}<button class="quiet" data-do="leave">Back to Home</button></div></div>`);
   actions(screen, {
     leave, again: () => round(kind, missed, true),
@@ -49,11 +49,11 @@ function cards(list) {
   const first = state.settings.first, missed = new Set();
   let i = 0;
   show(`${top('')}<div class="stage"></div><p class="hint soft"></p><div class="turn"></div>`);
-  const s = Math.min(1.1, (app.clientWidth - 55) / 350, (app.clientHeight - 290) / 500);
+  const s = Math.min(1.16, (app.clientWidth - 40) / 350, (app.clientHeight - 300) / 500);
   const stage = $('.stage', screen);
   stage.style.setProperty('--s', s);
   const over = () => $('.flip', stage).classList.contains('over');
-  let judged = false;
+  let judged = false, busy = false;
 
   const buttons = () => {
     $('.hint', screen).textContent = judged ? 'Swipe left for still learning, right for got it' : 'Tap the card to flip it';
@@ -66,18 +66,27 @@ function cards(list) {
     judged = false;
     $('.r-top h2', screen).textContent = `${i + 1} of ${list.length}`;
     progress((i + 1) / list.length);
-    stage.innerHTML = `<div class="flip card-box">${face(first)}${face(other(first))}</div>`;
+    stage.innerHTML = `<div class="flip card-box${i ? ' deal' : ''}">${face(first)}${face(other(first))}</div>`;
     $$('.word', stage).forEach(fitCard);
     buttons();
   };
   const flip = () => { $('.flip', stage).classList.toggle('over', !over()); if (!judged) { judged = true; buttons(); } };
   const judge = ok => {
-    if (!ok) missed.add(list[i].id);
+    // "Still learning" also marks the word for more practice.
+    if (!ok) { missed.add(list[i].id); if (get(list[i].id)) update(list[i].id, { marked: true }); }
     if (++i < list.length) paint(); else finish('cards', list, missed);
+  };
+  // The buttons send the card off the same way a swipe does.
+  const send = ok => {
+    if (busy) return;
+    busy = true;
+    stage.style.transition = 'transform .22s ease-in';
+    stage.style.transform = `translateX(${ok ? 500 : -500}px) rotate(${ok ? 12 : -12}deg)`;
+    setTimeout(() => { busy = false; if (!stage.isConnected) return; stage.style.transition = 'none'; stage.style.transform = ''; judge(ok); }, 200);
   };
   paint();
   swipe(stage, { tap: flip, left: () => judge(false), right: () => judge(true), canSwipe: () => judged });
-  actions(screen, { leave, flip, learning: () => judge(false), got: () => judge(true) });
+  actions(screen, { leave, flip, learning: () => send(false), got: () => send(true) });
 }
 
 // ---------- Match up ----------
@@ -98,11 +107,11 @@ function match(list, practice) {
     progress(matched / list.length);
     el.classList.toggle('small', board.length < 3);
     el.innerHTML = shuffle(board.flatMap(w => [[w, 'en'], [w, 'ar']]))
-      .map(([w, side]) => `<button class="m ${side}${w[side].length > 22 ? ' wide' : ''}" data-do="tap" data-id="${w.id}" data-side="${side}" aria-pressed="false">${matchCard(side)}<span class="txt" ${attrs(side)}>${breakable(w[side])}</span></button>`).join('');
+      .map(([w, side]) => `<button class="m ${side}${w[side].length > 22 || /[^\s/]{12}/.test(w[side]) ? ' wide' : ''}" data-do="tap" data-id="${w.id}" data-side="${side}" aria-pressed="false">${matchCard(side)}<span class="txt" ${attrs(side)}>${breakable(w[side])}</span></button>`).join('');
     const k = el.firstElementChild.offsetWidth / 124;
     $$('.txt', el).forEach(t => {
       const wide = t.parentElement.classList.contains('wide'), ar = t.lang === 'ar';
-      fit(t, { max: (ar ? 26 : 21) * k, one: 88 * k, oneMin: ar ? 18 : 15, width: (wide ? 104 : 80) * k, height: (wide ? 104 : 84) * k, min: 11 });
+      fit(t, { max: (ar ? 26 : 21) * k, one: (wide ? 108 : 80) * k, oneMin: ar ? 18 : 14, width: (wide ? 104 : 80) * k, height: (wide ? 104 : 84) * k, min: 11 });
     });
     hint('Tap a card, then its match');
   };

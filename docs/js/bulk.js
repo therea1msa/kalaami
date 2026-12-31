@@ -2,7 +2,7 @@
 import { state, change, set, newWord, topOrder } from './store.js';
 import { clean, isComplete, pairKey } from './logic.js';
 import { icon } from './art.js';
-import { $, $$, screen, layer, actions, show, nav, plural, toast, openLayer, closeLayer } from './ui.js';
+import { $, $$, screen, layer, actions, show, nav, plural, toast, openLayer, closeLayer, dragClose } from './ui.js';
 import { splitBox } from './words.js';
 
 const NAMES = { en: 'English', ar: 'Arabic' };
@@ -119,6 +119,7 @@ function cancel() {
   if (!n) return leave();
   openLayer(`<div class="scrim" data-do="stay"></div><section class="sheet"><h2>Leave Bulk Add?</h2><p class="soft">${n === 1 ? 'The row you typed is' : `The ${n} rows you typed are`} not on your list yet.</p><button class="main" data-do="stay">Keep typing</button><button class="danger" data-do="drop">Throw ${n === 1 ? 'it' : 'them'} away</button></section>`,
     { stay: closeLayer, drop: () => leave() });
+  dragClose($('.sheet', layer), 'y', closeLayer);
 }
 
 function add() {

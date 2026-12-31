@@ -1,9 +1,9 @@
 import { state, change, update, get, newWord, topOrder } from './store.js';
 import { clean, esc, breakable, isComplete, findIn, findDuplicate, pairKey, script, wrapParts } from './logic.js';
 import { star, gem, icon, starPath, card } from './art.js';
-import { $, $$, screen, layer, app, actions, show, nav, plural, attrs, toast, openLayer, closeLayer, fitCard, swipe } from './ui.js';
+import { $, $$, screen, layer, app, actions, show, nav, plural, attrs, toast, openLayer, closeLayer, fitCard, swipe, pick, picked, dragClose } from './ui.js';
 
-const view = { query: '', marked: false, hide: '', shown: new Set(), fresh: new Set(), editing: null };
+const view = { query: '', marked: false, hide: '', shown: new Set(), fresh: new Set(), editing: null, scroll: 0, popped: null };
 const NAMES = { en: 'English', ar: 'Arabic' };
 const other = side => (side === 'en' ? 'ar' : 'en');
 
@@ -16,23 +16,35 @@ export function words(fresh = []) {
   view.fresh = new Set(fresh);
   view.editing = null;
   if (fresh.length) { view.query = ''; view.marked = false; }
-  const mode = (v, text) => `<button data-do="hide" data-v="${v}" aria-pressed="${view.hide === v}">${text}</button>`;
   show(`<div class="words-top"><div class="find"><label>${icon('search', 22)}<input type="text" inputmode="search" enterkeyhint="search" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" dir="auto" aria-label="Search" value="${esc(view.query)}"><button class="clear" data-do="clear" aria-label="Clear search">${icon('x', 22)}</button></label>
-    <button class="round-btn" data-do="marked" aria-label="Only marked words" aria-pressed="${view.marked}"><svg width="30" height="30" viewBox="0 0 24 24"><path d="${starPath(12, 12, 11)}"/></svg></button></div>
-    ${splitBox('add', {}, 'next').replace(/<\/div>$/, `<button class="plus" data-do="add" aria-label="Add word"><svg width="50" height="50"><path class="body" d="${starPath(25, 25, 24)}"/><path class="cross" d="M25 17v16M17 25h16"/></svg></button></div>`)}
-    <div class="links"><button data-do="bulk">${icon('bulk', 20)}<span>Bulk Add</span></button>${gem(8, 12)}<button data-do="backup">${icon('down', 20)}<span>Backup</span></button></div>
-    <div class="pick" role="group" aria-label="Hide a language">${mode('', 'Show both')}${mode('ar', 'Hide Arabic')}${mode('en', 'Hide English')}</div></div>
+    <button class="round-btn" data-do="marked" aria-label="Only marked words" aria-pressed="${view.marked}"><svg width="24" height="24" viewBox="0 0 24 24"><path d="${starPath(12, 12, 11)}"/></svg></button></div>
+    ${splitBox('add', {}, 'next').replace(/<\/div>$/, `<button class="plus" data-do="add" aria-label="Add word"><svg width="42" height="42" viewBox="0 0 50 50"><path class="body" d="${starPath(25, 25, 24)}"/><path class="cross" d="M25 17v16M17 25h16"/></svg></button></div>`)}
+    <div class="links"><button data-do="bulk">${icon('bulk', 18)}<span>Bulk Add</span></button>${gem(8, 12)}<button data-do="backup">${icon('down', 18)}<span>Backup</span></button></div>
+    ${pick('Hide a language', 'hide', [['', 'Show both'], ['ar', 'Hide Arabic'], ['en', 'Hide English']], view.hide)}<div class="topfade"></div></div>
     <div class="scroll words-list"></div><div class="fade"></div><div class="inc-slot"></div>`, { tabs: true });
   draw();
+  const list = $('.words-list', screen);
+  list.scrollTop = fresh.length ? 0 : view.scroll;
+  let last = list.scrollTop;
+  const scrolled = () => {
+    view.scroll = list.scrollTop;
+    screen.classList.toggle('scrolled', list.scrollTop > 4);
+    if (Math.abs(list.scrollTop - last) > 6) { last = list.scrollTop; tuck(); }
+  };
+  list.onscroll = scrolled;
+  screen.classList.toggle('scrolled', list.scrollTop > 4);
+  screen.classList.remove('tucked');
+  clearTimeout(tucking);
+  tucking = setTimeout(tuck, 2500);
 
   actions(screen, {
     marked: el => { finishEdit(); view.marked = !view.marked; el.setAttribute('aria-pressed', view.marked); draw(true); },
     clear: () => { finishEdit(); view.query = $('.find input').value = ''; $('.find input').focus(); draw(true); },
-    hide: el => { finishEdit(); view.hide = el.dataset.v; view.shown.clear(); view.fresh.clear(); $$('.words-top .pick button').forEach(b => b.setAttribute('aria-pressed', b === el)); draw(); },
+    hide: el => { finishEdit(); view.hide = el.dataset.v; view.shown.clear(); view.fresh.clear(); picked(el); draw(); },
     add: () => add(document.activeElement?.dataset?.side),
     bulk: () => { finishEdit(); nav.bulk(); },
     backup: () => { finishEdit(); nav.backup(); },
-    mark: el => { finishEdit(); const w = get(rowId(el)); if (w) { update(w.id, { marked: !w.marked }); draw(); } },
+    mark: el => { finishEdit(); const w = get(rowId(el)); if (w) { update(w.id, { marked: !w.marked }); view.popped = w.id; draw(); view.popped = null; } },
     reveal: el => { finishEdit(); view.shown.add(rowId(el)); draw(); },
     edit: el => { const id = rowId(el), side = el.lang; finishEdit(); if (get(id)) startEdit(id, side); },
     row: el => { const id = rowId(el); finishEdit(); if (get(id)) popCard(id); },
@@ -54,6 +66,8 @@ export function words(fresh = []) {
     else t.click?.();
   };
 }
+let tucking;
+const tuck = () => { clearTimeout(tucking); screen.classList.add('tucked'); };
 const rowId = el => el.closest('[data-id]').dataset.id;
 
 // ---------- Adding ----------
@@ -120,14 +134,14 @@ function draw(top = false) {
   const text = (w, side) => {
     if (view.hide === side && !view.shown.has(w.id)) return `<button class="bar" data-do="reveal" aria-label="Show the ${NAMES[side]}">${star(15)}</button>`;
     const at = q && findIn(w[side], q);
-    return `<button class="t" ${attrs(side)} data-do="edit">${at ? wrapParts(w[side], i => i >= at[0] && i < at[1], 'gold') : esc(w[side])}</button>`;
+    return `<button class="t" ${attrs(side)} data-do="edit">${at ? wrapParts(w[side], i => i >= at[0] && i < at[1], 'gold') : breakable(w[side])}</button>`;
   };
   out.innerHTML = list.map(w => (w.id === view.editing ? editBox(w)
-    : `<div class="row${view.fresh.has(w.id) || (view.hide && view.shown.has(w.id)) ? ' new' : ''}${w.en.length > 17 || w.ar.length > 15 ? ' long' : ''}" data-id="${w.id}"><button class="open" data-do="row" aria-label="Show the card"></button><div class="s-en">${text(w, 'en')}</div><div class="s-ar">${text(w, 'ar')}</div><button class="mark" data-do="mark" aria-label="Mark for more practice" aria-pressed="${w.marked}">${w.marked ? star(26) : gem(10, 16, view.fresh.has(w.id) ? '#DBA84F' : undefined)}</button></div>`)).join('')
+    : `<div class="row${view.fresh.has(w.id) || (view.hide && view.shown.has(w.id)) ? ' new' : ''}${w.en.length > 17 || w.ar.length > 15 ? ' long' : ''}" data-id="${w.id}"><button class="open" data-do="row" aria-label="Show the card"></button><div class="s-en">${text(w, 'en')}</div><div class="s-ar">${text(w, 'ar')}</div><button class="mark${view.popped === w.id ? ' pop-mark' : ''}" data-do="mark" aria-label="Mark for more practice" aria-pressed="${w.marked}">${w.marked ? star(22) : gem(9, 15, view.fresh.has(w.id) ? '#DBA84F' : undefined)}</button></div>`)).join('')
     || `<div class="none soft">${!total ? 'Your words will show here.' : q ? 'No words match your search.' : 'No marked words yet. Tap the red diamond on a word to mark it for more practice.'}</div>`;
   if (top) out.scrollTop = 0;
   const n = state.words.length - total;
-  $('.inc-slot', screen).innerHTML = n ? `<button class="inc-tab" data-do="incomplete"><span>Incomplete</span><span class="count">${n}</span></button>` : '';
+  $('.inc-slot', screen).innerHTML = n ? `<button class="inc-tab" data-do="incomplete"><span>Incomplete</span><span class="count">${n}</span><span class="slim" aria-hidden="true">${n}</span></button>` : '';
 }
 
 const editBox = w => `<div class="edit" data-id="${w.id}">${splitBox('', w, 'done', { en: 'Add the English', ar: 'Add the Arabic' })}<div class="edit-acts"><button class="danger" data-do="del">Delete</button><button class="main" data-do="save">Save</button></div></div>`;
@@ -195,7 +209,7 @@ function incomplete(editing = null) {
   const list = state.words.filter(w => !isComplete(w));
   const redraw = (id = null) => { draw(); state.words.some(w => !isComplete(w)) ? incomplete(id) : closeLayer(); };
   if (!list.length) return closeLayer();
-  const part = (w, side) => `<div>${w[side] ? `<button class="t" ${attrs(side)} data-do="open">${esc(w[side])}</button>` : `<button class="fill-in" data-do="open">Add ${NAMES[side]}</button>`}</div>`;
+  const part = (w, side) => `<div>${w[side] ? `<button class="t" ${attrs(side)} data-do="open">${breakable(w[side])}</button>` : `<button class="fill-in" data-do="open">Add ${NAMES[side]}</button>`}</div>`;
   const still = $('.panel', layer) ? ' style="animation:none"' : '';
   const y = $('.panel .scroll', layer)?.scrollTop || 0;
   const save = () => {
@@ -221,6 +235,7 @@ function incomplete(editing = null) {
     open: el => redraw(rowId(el)), save, del: () => remove(editing, () => redraw()),
   });
   $('.panel .scroll', layer).scrollTop = y;
+  dragClose($('.panel', layer), 'x', () => { document.activeElement.blur(); closeLayer(); });
   layer.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing && e.target.closest('.edit')) { e.preventDefault(); save(); } };
   if (editing) focusEnd($$('.edit input', layer).find(i => !i.value) || $('.edit input', layer));
 }

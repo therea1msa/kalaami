@@ -10,14 +10,14 @@ export const gemPath = (x, y, w, h) => {
 };
 
 export const star = (size, fill = '#DBA84F') => `<svg width="${size}" height="${size}" viewBox="0 0 24 24"><path d="${starPath(12, 12, 11.5)}" fill="${fill}"/></svg>`;
-export const gem = (w, h, fill = '#C8432A') => `<svg width="${w}" height="${h}"><path d="${gemPath(w / 2, h / 2, w / 2, h / 2)}" fill="${fill}"/></svg>`;
+export const gem = (w, h, fill = '#C8432A') => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${gemPath(w / 2, h / 2, w / 2, h / 2)}" fill="${fill}"/></svg>`;
 
 const ICONS = {
   search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16.5 16.5L21 21', x: 'M6 6l12 12M18 6L6 18',
   bulk: 'M4 6h11M4 12h11M4 18h7M18 13v8M14 17h8', down: 'M12 4v11M7 10l5 5 5-5M5 20h14',
   home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', list: 'M4 6h16M4 12h16M4 18h16', up: 'M12 19V6M6 12l6-6 6 6', swap: 'M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7',
 };
-export const icon = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+export const icon = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${size > 22 ? 1.8 : 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 
 /** The star speech bubble from the app icon, simplified for small sizes. */
 export const logo = size => `<svg width="${size}" height="${size}" viewBox="112 76 824 876" aria-hidden="true"><path d="M524 84L405.7 202.5 238.3 202.3 238.5 369.7 120 488 238.5 606.3 238.4 690 160.4 944.5 362.4 773.6 405.7 773.5 524 892 642.3 773.5 809.7 773.7 809.5 606.3 928 488 809.5 369.7 809.7 202.3 642.3 202.500z" fill="#DBA84F"/><path d="${gemPath(353, 488, 60, 95)}${gemPath(524, 488, 92, 143)}${gemPath(695, 488, 60, 95)}" fill="#96220F"/></svg>`;
@@ -39,8 +39,8 @@ export function card(lang, corner, middle, { cy = 250, R = 132, gems = true } = 
 }
 
 const PICTURES = {
-  match: `<svg width="66" height="44"><rect x="1.5" y="5" width="28" height="36" rx="6" fill="#1B1310" stroke="#DBA84F" stroke-width="2"/><rect x="36" y="5" width="28" height="36" rx="6" fill="#96220F" stroke="#DBA84F" stroke-width="2"/><path d="${gemPath(15.5, 23, 5, 8)}${gemPath(50, 23, 5, 8)}" fill="#DBA84F"/></svg>`,
-  type: `<svg width="74" height="44"><rect x="1.5" y="7" width="70" height="32" rx="9" fill="#1B1310" stroke="#DBA84F" stroke-width="2"/><path d="M13 15v16" stroke="#DBA84F" stroke-width="2.5" stroke-linecap="round"/><path d="${gemPath(28, 23, 4, 6)}${gemPath(42, 23, 4, 6)}${gemPath(56, 23, 4, 6)}" fill="#DBA84F" opacity=".75"/></svg>`,
+  match: `<svg viewBox="0 0 66 44"><rect x="1.5" y="5" width="28" height="36" rx="6" fill="#1B1310" stroke="#DBA84F" stroke-width="2"/><rect x="36" y="5" width="28" height="36" rx="6" fill="#96220F" stroke="#DBA84F" stroke-width="2"/><path d="${gemPath(15.5, 23, 5, 8)}${gemPath(50, 23, 5, 8)}" fill="#DBA84F"/></svg>`,
+  type: `<svg viewBox="0 0 74 44"><rect x="1.5" y="7" width="70" height="32" rx="9" fill="#1B1310" stroke="#DBA84F" stroke-width="2"/><path d="M13 15v16" stroke="#DBA84F" stroke-width="2.5" stroke-linecap="round"/><path d="${gemPath(28, 23, 4, 6)}${gemPath(42, 23, 4, 6)}${gemPath(56, 23, 4, 6)}" fill="#DBA84F" opacity=".75"/></svg>`,
 };
 export const gameCard = (lang, name, picture) => card(lang, name[0], `<div class="picture">${PICTURES[picture]}</div><svg class="fill" viewBox="0 0 350 500"><path d="M30 290H320M30 384H320" stroke="#DBA84F" stroke-width="3.5"/></svg><div class="game-name">${name}</div>`, { cy: 160, R: 112, gems: false });
 

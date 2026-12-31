@@ -180,8 +180,8 @@ export function missingFrom(current, backup) {
 
 export const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 
-/** Lets a line break after a slash, so "one/two" stays large on a card. */
-export const breakable = s => esc(s).replace(/\//g, '/<wbr>');
+/** Text that may wrap between words, or after a slash, but never inside a word, a hyphenated one included. */
+export const breakable = s => s.split(' ').map(word => word.split(/(?<=\/)(?=.)/).map(p => `<span class="nb">${esc(p)}</span>`).join('<wbr>')).join(' ');
 
 const JOINS_NEXT = /[ئبتثجحخسشصضطظعغفقكلمنهيـ]/;
 /** Wrap parts of a word in a tag. Safari can break joined Arabic letters at a tag, so joiners keep them connected. */

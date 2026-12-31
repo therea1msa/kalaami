@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="kalaaMi">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- No status-bar-style tag on purpose: "black-translucent" makes iOS 26 blur the top of the app and leave a gap at the bottom. -->
 <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -22,8 +22,9 @@
 </head>
 <body>
 <div id="app">
-  <main id="screen"></main>
-  <nav id="tabs"></nav>
+  <div id="edge"></div>
+  <main id="screen" class="screen"></main>
+  <nav id="tabs" class="tabs"></nav>
   <div id="layer"></div>
   <div id="toast" role="status"></div>
 </div>

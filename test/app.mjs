@@ -91,10 +91,10 @@ const long = page.locator('.row', { hasText: 'very long walk' }); await long.scr
 // The free gap on a long line still opens the card
 const b = await long.boundingBox(); await page.touchscreen.tap(b.x + b.width / 2 - 27, b.y + b.height / 2);
 await page.locator('.pop').waitFor(); await shot('09-card-long'); await tap('.pop .stage'); await shot('10-card-flipped');
-await page.touchscreen.tap(20, 90); assert.equal(await page.locator('.pop').count(), 0);
+await page.touchscreen.tap(20, 90); await page.locator('.pop').waitFor({ state: 'detached' });
 
 // Incomplete
-await tap('.inc-tab'); await shot('11-incomplete');
+await tap('.inc-tab', { position: { x: 8, y: 25 } }); await shot('11-incomplete');
 await say('Add Arabic').tap(); assert.equal(await focused(), 'ar'); await type('جسر'); await enter();
 await say('Complete, and moved to your words').waitFor();
 assert.equal((await texts('.row .t'))[0], 'bridge');
@@ -113,14 +113,17 @@ await say('Add 3 words').tap(); await say('2 added, 1 incomplete, 1 skipped').wa
 assert.deepEqual((await texts('.row .t[lang=en]')).slice(0, 3), ['cloud', 'rain', 'bridge']);
 
 // Home and flashcards
-await tap('#tabs button'); assert.equal(await page.locator('.about').innerText(), 'v1.0.1\n© 2026 kalaaMi, a Red Ace Venture'); await shot('15-home');
+await tap('#tabs button'); assert.equal(await page.locator('.about').innerText(), 'v1.1.0\n© 2026 kalaaMi, a Red Ace Venture'); await shot('15-home');
 await say('Start').tap(); await shot('16-card'); await tap('.stage'); await shot('17-card-back');
-await say('Still learning').tap();
+const starred = () => page.evaluate(async () => (await import('./js/store.js')).state.words.filter(w => w.marked).length);
+const before = await starred(); await page.evaluate(async () => { const s = await import('./js/store.js'); const n = document.querySelector('.stage .word').textContent; const w = s.state.words.find(x => x.en === n); window.wasMarked = w.marked; });
+await say('Still learning').tap(); await page.waitForTimeout(300);
+assert.equal(await starred(), before + (await page.evaluate(() => window.wasMarked) ? 0 : 1));
 const swipeRight = async () => { const s = await page.locator('.stage').boundingBox(); await page.mouse.move(s.x + 150, s.y + 200); await page.mouse.down(); await page.mouse.move(s.x + 300, s.y + 200, { steps: 4 }); await page.mouse.up(); };
 await swipeRight(); assert.equal(await page.locator('.r-top h2').textContent(), '2 of 24'); // no swiping before the flip
 await tap('.stage'); await page.waitForTimeout(400); await swipeRight(); await page.waitForTimeout(250);
 assert.equal(await page.locator('.r-top h2').textContent(), '3 of 24');
-for (let i = 3; i <= 24; i++) { await say('Flip card').tap(); await say('Got it').tap(); }
+for (let i = 3; i <= 24; i++) { await say('Flip card').tap(); await say('Got it').tap(); await page.waitForTimeout(250); }
 await say('Practice this 1').waitFor(); await shot('18-finished'); await say('Back to Home').tap();
 
 // Match up
