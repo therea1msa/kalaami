@@ -1,6 +1,7 @@
 import { state, set } from './store.js';
 import { esc, breakable, isComplete } from './logic.js';
-import { card, gameCard, star } from './art.js';
+import { VERSION } from './version.js';
+import { card, gameCard, logo, star } from './art.js';
 import { $, $$, screen, actions, show, nav, plural, attrs, fitCard } from './ui.js';
 
 export const ROUND = 24;
@@ -21,7 +22,8 @@ export function home() {
       + choice('Words', 'pool', [['all', 'All ' + words.length], ['marked', star(14) + 'Marked ' + marked.length]])
       + `<button class="main" data-do="start"${pool === 'marked' && !marked.length ? ' disabled style="opacity:.4"' : ''}>Start</button>`
       : '<p>Every word you add becomes a card. Your latest one will show here.</p><button class="main" data-do="add">Add your first word</button>'}
-    </section><div class="games">${game('match', 'en', 'Match up')}${game('type', 'ar', 'Type it')}</div></div>`, { tabs: true });
+    </section><div class="games">${game('match', 'en', 'Match up')}${game('type', 'ar', 'Type it')}</div>
+    <footer class="about soft"><div>v${VERSION}</div><div>${logo(18)}© 2026 kalaaMi, a Red Ace Venture</div></footer></div>`, { tabs: true });
   $$('.fan .word').forEach(fitCard);
 
   const pick = key => el => { set({ [key]: el.dataset.v }); const y = $('.scroll', screen).scrollTop; home(); $('.scroll', screen).scrollTop = y; };

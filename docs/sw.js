@@ -1,6 +1,6 @@
 // Keeps a full copy of the app on the phone, so it works with no internet.
 // The next two lines are written by tools/stamp.mjs.
-const VERSION = '4dc26d3ddea5';
+const VERSION = 'b9b6f09eacd7';
 const FILES = ["app.css","fonts/ElMessiri-variable.ttf","fonts/NotoNaskhArabic-variable.ttf","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","index.html","js/art.js","js/backup.js","js/bulk.js","js/home.js","js/logic.js","js/main.js","js/rounds.js","js/store.js","js/ui.js","js/version.js","js/words.js","manifest.webmanifest"];
 const PREFIX = 'kalaami-files-', CACHE = PREFIX + VERSION;
 

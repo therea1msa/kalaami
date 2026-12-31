@@ -113,7 +113,7 @@ await say('Add 3 words').tap(); await say('2 added, 1 incomplete, 1 skipped').wa
 assert.deepEqual((await texts('.row .t[lang=en]')).slice(0, 3), ['cloud', 'rain', 'bridge']);
 
 // Home and flashcards
-await tap('#tabs button'); await shot('15-home');
+await tap('#tabs button'); assert.equal(await page.locator('.about').innerText(), 'v1.0.1\n© 2026 kalaaMi, a Red Ace Venture'); await shot('15-home');
 await say('Start').tap(); await shot('16-card'); await tap('.stage'); await shot('17-card-back');
 await say('Still learning').tap();
 const swipeRight = async () => { const s = await page.locator('.stage').boundingBox(); await page.mouse.move(s.x + 150, s.y + 200); await page.mouse.down(); await page.mouse.move(s.x + 300, s.y + 200, { steps: 4 }); await page.mouse.up(); };

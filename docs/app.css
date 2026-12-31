@@ -78,6 +78,9 @@ svg{display:block;flex:none}
 .games button:active{transform:scale(.97)}
 .games :disabled{opacity:.3}
 
+.about{margin-top:22px;font-size:12px;line-height:18px;text-align:center}
+.about div+div{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:5px}
+
 /* Words */
 .words-top{flex:none}
 .find{display:flex;gap:10px;margin:6px 20px 14px}

@@ -19,6 +19,9 @@ const ICONS = {
 };
 export const icon = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
 
+/** The star speech bubble from the app icon, simplified for small sizes. */
+export const logo = size => `<svg width="${size}" height="${size}" viewBox="112 76 824 876" aria-hidden="true"><path d="M524 84L405.7 202.5 238.3 202.3 238.5 369.7 120 488 238.5 606.3 238.4 690 160.4 944.5 362.4 773.6 405.7 773.5 524 892 642.3 773.5 809.7 773.7 809.5 606.3 928 488 809.5 369.7 809.7 202.3 642.3 202.500z" fill="#DBA84F"/><path d="${gemPath(353, 488, 60, 95)}${gemPath(524, 488, 92, 143)}${gemPath(695, 488, 60, 95)}" fill="#96220F"/></svg>`;
+
 const LOOK = {
   en: { bg: '#33231B', star: '#402D23', gem: '#D24A28', ink: '#FBEFDD' },
   ar: { bg: '#96220F', star: '#7C1A0A', gem: '#DBA84F', ink: '#FFF6E8' },
