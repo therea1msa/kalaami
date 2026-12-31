@@ -1,5 +1,5 @@
 {
-"version": 1,
+"version": 2,
 "patterns": [
   {"id": "faa3il", "ar": "فاعِل", "branch": "people", "en": "the person who does it", "arMeaning": "من يقوم بالفعل", "how": "Put ا after the first letter.", "arHow": "ضع ا بعد الحرف الأول.", "examples": [{"ar": "كاتِب", "letters": ["ك", "ت", "ب"], "en": "writer"}, {"ar": "طالِب", "letters": ["ط", "ل", "ب"], "en": "student"}, {"ar": "لاعِب", "letters": ["ل", "ع", "ب"], "en": "player"}]},
   {"id": "fa33aal", "ar": "فَعّال", "branch": "people", "en": "someone who does it a lot, often as a job", "arMeaning": "من يكثر من الفعل، وغالبًا مهنته", "how": "Double the middle letter, then add ا.", "arHow": "ضعّف الحرف الأوسط ثم أضف ا.", "examples": [{"ar": "طَبّاخ", "letters": ["ط", "ب", "خ"], "en": "cook"}, {"ar": "خَبّاز", "letters": ["خ", "ب", "ز"], "en": "baker"}, {"ar": "رَسّام", "letters": ["ر", "س", "م"], "en": "painter"}], "try": {"ar": "سَبّاح", "letters": ["س", "ب", "ح"], "en": "swimmer", "root": {"en": "swimming", "ar": "السباحة"}, "wrong": ["سِباحة", "مَسْبَح"]}},
@@ -492,6 +492,136 @@
     {"id": "n-q-l.8", "ar": "نَقْل", "en": "transport", "branch": "ideas", "pattern": "فَعْل", "alike": 16},
     {"id": "n-q-l.9", "ar": "اِنْتِقال", "en": "transition", "branch": "ideas", "pattern": "اِفْتِعال", "alike": 16},
     {"id": "n-q-l.10", "ar": "تَنَقُّل", "en": "moving around", "branch": "ideas", "pattern": "تَفَعُّل", "alike": 16}
+  ]},
+  {"id": "s-b-7", "letters": ["س", "ب", "ح"], "en": "swimming", "ar": "السباحة", "words": [
+    {"id": "s-b-7.1", "ar": "سَبَحَ", "en": "to swim", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "s-b-7.2", "ar": "سَبّاح", "en": "swimmer", "branch": "people", "pattern": "فَعّال"},
+    {"id": "s-b-7.3", "ar": "مَسْبَح", "en": "swimming pool", "branch": "places", "pattern": "مَفْعَل"},
+    {"id": "s-b-7.4", "ar": "سِباحة", "en": "swimming", "branch": "ideas", "pattern": "فِعالة"}
+  ]},
+  {"id": "7-l-q", "letters": ["ح", "ل", "ق"], "en": "shaving", "ar": "الحلاقة", "words": [
+    {"id": "7-l-q.1", "ar": "حَلَقَ", "en": "to shave", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "7-l-q.2", "ar": "حَلّاق", "en": "barber", "branch": "people", "pattern": "فَعّال"},
+    {"id": "7-l-q.3", "ar": "حَلْق", "en": "shaving", "branch": "ideas", "pattern": "فَعْل"}
+  ]},
+  {"id": "gh-s-l", "letters": ["غ", "س", "ل"], "en": "washing", "ar": "الغسل", "words": [
+    {"id": "gh-s-l.1", "ar": "غَسَلَ", "en": "to wash", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "gh-s-l.2", "ar": "مَغْسَلة", "en": "laundry", "branch": "places", "pattern": "مَفْعَلة"},
+    {"id": "gh-s-l.3", "ar": "غَسّالة", "en": "washing machine", "branch": "things", "pattern": "فَعّالة"},
+    {"id": "gh-s-l.4", "ar": "مَغْسول", "en": "washed", "branch": "things", "pattern": "مَفْعول"},
+    {"id": "gh-s-l.5", "ar": "غَسيل", "en": "clothes to wash", "branch": "things"}
+  ]},
+  {"id": "k-s-r", "letters": ["ك", "س", "ر"], "en": "breaking", "ar": "الكسر", "words": [
+    {"id": "k-s-r.1", "ar": "كَسَرَ", "en": "to break", "branch": "actions", "pattern": "فَعَلَ", "alike": 93},
+    {"id": "k-s-r.2", "ar": "كَسَّرَ", "en": "to smash", "branch": "actions", "pattern": "فَعَّلَ", "odd": 1, "alike": 93},
+    {"id": "k-s-r.3", "ar": "اِنْكَسَرَ", "en": "to get broken", "branch": "actions", "pattern": "اِنْفَعَلَ"},
+    {"id": "k-s-r.4", "ar": "مَكْسور", "en": "broken", "branch": "things", "pattern": "مَفْعول"},
+    {"id": "k-s-r.5", "ar": "كَسْر", "en": "fracture", "branch": "ideas", "pattern": "فَعْل"}
+  ]},
+  {"id": "r-k-b", "letters": ["ر", "ك", "ب"], "en": "riding", "ar": "الركوب", "words": [
+    {"id": "r-k-b.1", "ar": "رَكِبَ", "en": "to ride", "branch": "actions", "pattern": "فَعِلَ"},
+    {"id": "r-k-b.2", "ar": "راكِب", "en": "passenger", "branch": "people", "pattern": "فاعِل"},
+    {"id": "r-k-b.3", "ar": "مَرْكَبة", "en": "vehicle", "branch": "things"},
+    {"id": "r-k-b.4", "ar": "رُكوب", "en": "riding", "branch": "ideas", "pattern": "فُعول"}
+  ]},
+  {"id": "r-s-m", "letters": ["ر", "س", "م"], "en": "drawing", "ar": "الرسم", "words": [
+    {"id": "r-s-m.1", "ar": "رَسَمَ", "en": "to draw", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "r-s-m.2", "ar": "رَسّام", "en": "artist", "branch": "people", "pattern": "فَعّال"},
+    {"id": "r-s-m.3", "ar": "مَرْسَم", "en": "art studio", "branch": "places", "pattern": "مَفْعَل"},
+    {"id": "r-s-m.4", "ar": "مَرْسوم", "en": "drawn", "branch": "things", "pattern": "مَفْعول"},
+    {"id": "r-s-m.5", "ar": "رَسْم", "en": "drawing", "branch": "ideas", "pattern": "فَعْل"}
+  ]},
+  {"id": "z-r-3", "letters": ["ز", "ر", "ع"], "en": "planting", "ar": "الزرع", "words": [
+    {"id": "z-r-3.1", "ar": "زَرَعَ", "en": "to plant", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "z-r-3.2", "ar": "مُزارِع", "en": "farmer", "branch": "people", "pattern": "مُفاعِل"},
+    {"id": "z-r-3.3", "ar": "مَزْرَعة", "en": "farm", "branch": "places", "pattern": "مَفْعَلة"},
+    {"id": "z-r-3.4", "ar": "مَزْروع", "en": "planted", "branch": "things", "pattern": "مَفْعول"},
+    {"id": "z-r-3.5", "ar": "زِراعة", "en": "farming", "branch": "ideas", "pattern": "فِعالة"}
+  ]},
+  {"id": "s-r-q", "letters": ["س", "ر", "ق"], "en": "stealing", "ar": "السرقة", "words": [
+    {"id": "s-r-q.1", "ar": "سَرَقَ", "en": "to steal", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "s-r-q.2", "ar": "سارِق", "en": "thief", "branch": "people", "pattern": "فاعِل"},
+    {"id": "s-r-q.3", "ar": "مَسْروق", "en": "stolen", "branch": "things", "pattern": "مَفْعول"},
+    {"id": "s-r-q.4", "ar": "سَرِقة", "en": "theft", "branch": "ideas"}
+  ]},
+  {"id": "7-r-s", "letters": ["ح", "ر", "س"], "en": "guarding", "ar": "الحراسة", "words": [
+    {"id": "7-r-s.1", "ar": "حَرَسَ", "en": "to guard", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "7-r-s.2", "ar": "حارِس", "en": "guard", "branch": "people", "pattern": "فاعِل"},
+    {"id": "7-r-s.3", "ar": "حِراسة", "en": "guarding", "branch": "ideas", "pattern": "فِعالة"}
+  ]},
+  {"id": "b-7-th", "letters": ["ب", "ح", "ث"], "en": "searching", "ar": "البحث", "words": [
+    {"id": "b-7-th.1", "ar": "بَحَثَ", "en": "to search", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "b-7-th.2", "ar": "باحِث", "en": "researcher", "branch": "people", "pattern": "فاعِل"},
+    {"id": "b-7-th.3", "ar": "بَحْث", "en": "research", "branch": "ideas", "pattern": "فَعْل"},
+    {"id": "b-7-th.4", "ar": "تَباحَثَ", "en": "to discuss together", "branch": "actions", "pattern": "تَفاعَلَ"}
+  ]},
+  {"id": "k-sh-f", "letters": ["ك", "ش", "ف"], "en": "uncovering", "ar": "الكشف", "words": [
+    {"id": "k-sh-f.1", "ar": "كَشَفَ", "en": "to uncover", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "k-sh-f.2", "ar": "اِكْتَشَفَ", "en": "to discover", "branch": "actions", "pattern": "اِفْتَعَلَ", "odd": 1},
+    {"id": "k-sh-f.3", "ar": "اِسْتَكْشَفَ", "en": "to explore", "branch": "actions", "pattern": "اِسْتَفْعَلَ"},
+    {"id": "k-sh-f.4", "ar": "مُكْتَشِف", "en": "discoverer", "branch": "people", "pattern": "مُفْتَعِل"},
+    {"id": "k-sh-f.5", "ar": "مُسْتَكْشِف", "en": "explorer", "branch": "people", "pattern": "مُسْتَفْعِل"},
+    {"id": "k-sh-f.6", "ar": "مَكْشوف", "en": "uncovered", "branch": "things", "pattern": "مَفْعول"},
+    {"id": "k-sh-f.7", "ar": "اِكْتِشاف", "en": "discovery", "branch": "ideas", "pattern": "اِفْتِعال"},
+    {"id": "k-sh-f.8", "ar": "اِسْتِكْشاف", "en": "exploration", "branch": "ideas", "pattern": "اِسْتِفْعال"}
+  ]},
+  {"id": "n-j-7", "letters": ["ن", "ج", "ح"], "en": "succeeding", "ar": "النجاح", "words": [
+    {"id": "n-j-7.1", "ar": "نَجَحَ", "en": "to succeed", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "n-j-7.2", "ar": "ناجِح", "en": "successful", "branch": "people", "pattern": "فاعِل"},
+    {"id": "n-j-7.3", "ar": "نَجاح", "en": "success", "branch": "ideas"},
+    {"id": "n-j-7.4", "ar": "أَنْجَحَ", "en": "to make succeed", "branch": "actions", "pattern": "أَفْعَلَ"}
+  ]},
+  {"id": "7-m-l", "letters": ["ح", "م", "ل"], "en": "carrying", "ar": "الحمل", "words": [
+    {"id": "7-m-l.1", "ar": "حَمَلَ", "en": "to carry", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "7-m-l.2", "ar": "حَمَّلَ", "en": "to load", "branch": "actions", "pattern": "فَعَّلَ", "odd": 1},
+    {"id": "7-m-l.3", "ar": "تَحَمَّلَ", "en": "to bear, to put up with", "branch": "actions", "pattern": "تَفَعَّلَ", "odd": 1},
+    {"id": "7-m-l.4", "ar": "حَمّال", "en": "porter", "branch": "people", "pattern": "فَعّال"},
+    {"id": "7-m-l.5", "ar": "مَحْمول", "en": "carried", "branch": "things", "pattern": "مَفْعول"},
+    {"id": "7-m-l.6", "ar": "تَحْميل", "en": "loading", "branch": "ideas", "pattern": "تَفْعيل"}
+  ]},
+  {"id": "n-Z-m", "letters": ["ن", "ظ", "م"], "en": "organizing", "ar": "التنظيم", "words": [
+    {"id": "n-Z-m.1", "ar": "نَظَّمَ", "en": "to organize", "branch": "actions", "pattern": "فَعَّلَ", "odd": 1},
+    {"id": "n-Z-m.2", "ar": "مُنَظِّم", "en": "organizer", "branch": "people", "pattern": "مُفَعِّل"},
+    {"id": "n-Z-m.3", "ar": "نِظام", "en": "system", "branch": "things"},
+    {"id": "n-Z-m.4", "ar": "مُنَظَّمة", "en": "organization", "branch": "things"},
+    {"id": "n-Z-m.5", "ar": "تَنْظيم", "en": "organizing", "branch": "ideas", "pattern": "تَفْعيل"}
+  ]},
+  {"id": "kh-b-r", "letters": ["خ", "ب", "ر"], "en": "news", "ar": "الخبر", "words": [
+    {"id": "kh-b-r.1", "ar": "أَخْبَرَ", "en": "to tell", "branch": "actions", "pattern": "أَفْعَلَ", "odd": 1},
+    {"id": "kh-b-r.2", "ar": "اِخْتَبَرَ", "en": "to test", "branch": "actions", "pattern": "اِفْتَعَلَ", "odd": 1},
+    {"id": "kh-b-r.3", "ar": "مُخْبِر", "en": "informer", "branch": "people", "pattern": "مُفْعِل"},
+    {"id": "kh-b-r.4", "ar": "خَبَر", "en": "piece of news", "branch": "things", "alike": 91},
+    {"id": "kh-b-r.5", "ar": "أَخْبار", "en": "news", "branch": "things", "alike": 91},
+    {"id": "kh-b-r.6", "ar": "اِخْتِبار", "en": "test", "branch": "ideas", "pattern": "اِفْتِعال"}
+  ]},
+  {"id": "n-S-r", "letters": ["ن", "ص", "ر"], "en": "helping to win", "ar": "النصر", "words": [
+    {"id": "n-S-r.1", "ar": "نَصَرَ", "en": "to help win", "branch": "actions", "pattern": "فَعَلَ"},
+    {"id": "n-S-r.2", "ar": "اِنْتَصَرَ", "en": "to win", "branch": "actions", "pattern": "اِفْتَعَلَ", "odd": 1},
+    {"id": "n-S-r.3", "ar": "مُنْتَصِر", "en": "winner", "branch": "people", "pattern": "مُفْتَعِل"},
+    {"id": "n-S-r.4", "ar": "نَصْر", "en": "victory", "branch": "ideas", "pattern": "فَعْل", "alike": 90},
+    {"id": "n-S-r.5", "ar": "اِنْتِصار", "en": "triumph", "branch": "ideas", "pattern": "اِفْتِعال", "alike": 90}
+  ]},
+  {"id": "n-t-j", "letters": ["ن", "ت", "ج"], "en": "producing", "ar": "الإنتاج", "words": [
+    {"id": "n-t-j.1", "ar": "أَنْتَجَ", "en": "to produce", "branch": "actions", "pattern": "أَفْعَلَ"},
+    {"id": "n-t-j.2", "ar": "اِسْتَنْتَجَ", "en": "to conclude", "branch": "actions", "pattern": "اِسْتَفْعَلَ", "odd": 1},
+    {"id": "n-t-j.3", "ar": "مُنْتِج", "en": "producer", "branch": "people", "pattern": "مُفْعِل"},
+    {"id": "n-t-j.4", "ar": "مُنْتَج", "en": "product", "branch": "things"},
+    {"id": "n-t-j.5", "ar": "نَتيجة", "en": "result", "branch": "things"},
+    {"id": "n-t-j.6", "ar": "إِنْتاج", "en": "production", "branch": "ideas", "pattern": "إِفْعال"},
+    {"id": "n-t-j.7", "ar": "اِسْتِنْتاج", "en": "conclusion", "branch": "ideas", "pattern": "اِسْتِفْعال"}
+  ]},
+  {"id": "D-7-k", "letters": ["ض", "ح", "ك"], "en": "laughing", "ar": "الضحك", "words": [
+    {"id": "D-7-k.1", "ar": "ضَحِكَ", "en": "to laugh", "branch": "actions", "pattern": "فَعِلَ"},
+    {"id": "D-7-k.2", "ar": "أَضْحَكَ", "en": "to make laugh", "branch": "actions", "pattern": "أَفْعَلَ"},
+    {"id": "D-7-k.3", "ar": "مُضْحِك", "en": "funny", "branch": "people", "pattern": "مُفْعِل"},
+    {"id": "D-7-k.4", "ar": "ضَحِك", "en": "laughter", "branch": "ideas"}
+  ]},
+  {"id": "7-r-b", "letters": ["ح", "ر", "ب"], "en": "war", "ar": "الحرب", "words": [
+    {"id": "7-r-b.1", "ar": "حارَبَ", "en": "to fight", "branch": "actions", "pattern": "فاعَلَ"},
+    {"id": "7-r-b.2", "ar": "تَحارَبَ", "en": "to fight each other", "branch": "actions", "pattern": "تَفاعَلَ"},
+    {"id": "7-r-b.3", "ar": "مُحارِب", "en": "warrior", "branch": "people", "pattern": "مُفاعِل"},
+    {"id": "7-r-b.4", "ar": "حَرْب", "en": "war", "branch": "ideas", "pattern": "فَعْل", "alike": 92},
+    {"id": "7-r-b.5", "ar": "مُحارَبة", "en": "fighting", "branch": "ideas", "pattern": "مُفاعَلة", "alike": 92}
   ]}
 ]
 }
