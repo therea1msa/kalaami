@@ -1,7 +1,7 @@
 import { state, change, set, bottomOrder } from './store.js';
 import { isComplete, makeBackup, readBackup, missingFrom } from './logic.js';
 import { badge } from './art.js';
-import { $, screen, actions, show, nav, plural, toast, openLayer, closeLayer } from './ui.js';
+import { $, screen, actions, show, nav, plural, toast, openLayer, closeLayer, dragClose, layer } from './ui.js';
 
 const day = d => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(new Date(d).getFullYear() !== new Date().getFullYear() && { year: 'numeric' }) });
 
@@ -71,4 +71,5 @@ function ask(b) {
       finish(undo, `${plural(list.length, 'word')} restored`);
     },
   });
+  dragClose($('.sheet', layer), 'y', closeLayer);
 }
