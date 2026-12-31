@@ -58,9 +58,9 @@ export const AR = {
   'kalaaMi couldn’t open your words. Nothing was changed. Close the app and open it again.': 'تعذّر على kalaaMi فتح كلماتك. لم يتغيّر شيء. أغلق التطبيق وافتحه من جديد.',
   // Level up
   Add: 'أضف',
-  'Level up': 'ارتقِ', 'One word across dialects and settings': 'كلمة واحدة بمختلف اللهجات والسياقات', Levantine: 'شامي', Gulf: 'خليجي', Iraqi: 'عراقي', Standard: 'فصيح', News: 'الأخبار', Official: 'رسمي',
-  'In the dialects': 'في اللهجات', 'In formal settings': 'في السياقات الرسمية', 'Practice these': 'تدرّب عليها', 'Who says it this way?': 'من يقولها هكذا؟', 'All of these mean {word}.': 'كلها تعني {word}.',
-  'How is it said in standard Arabic?': 'كيف تُقال بالفصحى؟', 'How does the news say it?': 'كيف تقولها الأخبار؟', 'How is it said officially?': 'كيف تُقال رسميًا؟', 'This is how it’s said in {place}.': 'هكذا تُقال بال{place}.',
+  'Level up': 'ارتقِ', 'One word across dialects and settings': 'كلمة واحدة بمختلف اللهجات والسياقات', Levantine: 'شامي', Gulf: 'خليجي', Standard: 'فصيح', News: 'الأخبار', Official: 'رسمي',
+  'In the dialects': 'في اللهجات', 'In formal settings': 'في السياقات الرسمية', 'Practice these': 'تدرّب عليها', 'How is it said in {place} Arabic?': 'كيف تُقال بال{place}؟',
+  'How is it said in standard Arabic?': 'كيف تُقال بالفصحى؟', 'How does the news say it?': 'كيف تقولها الأخبار؟', 'How is it said officially?': 'كيف تُقال رسميًا؟', 'This is how it’s said in {place} Arabic.': 'هكذا تُقال بال{place}.',
   'Match each word to its place': 'طابق كل كلمة مع مكانها', Next: 'التالي', 'You know every word in this set.': 'تعرف كل كلمات هذه المجموعة.', 'You know {n} of the {total} words you can be asked here.': 'تعرف {n} من {total} كلمات في هذه المجموعة.',
   'Another set': 'مجموعة أخرى', 'Practice again': 'تدرّب مرة أخرى', '{n} added to your words': 'أُضيفت إلى كلماتك: {n}',
   'You’re offline': 'لا يوجد اتصال بالإنترنت', 'New words need the internet.': 'الكلمات الجديدة تحتاج إلى الإنترنت.', 'Your other games still work.': 'ألعابك الأخرى ما زالت تعمل.', 'Saved on your phone: {list}.': 'المحفوظة على هاتفك: {list}.', 'The {n} sets you’ve opened are saved on your phone.': 'المجموعات التي فتحتها محفوظة على هاتفك، وعددها {n}.', 'Play the saved ones': 'العب بالمحفوظة',

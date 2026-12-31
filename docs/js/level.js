@@ -5,9 +5,9 @@ import { starPath, netSign, icon } from './art.js';
 import { $, $$, screen, layer, actions, show, nav, toast, hideToast, openLayer, closeLayer, dragClose } from './ui.js';
 import { t, ui, num, quoted } from './lang.js';
 import { online, isKept } from './online.js';
-import { isDialect, round, goals } from './levels.js';
+import { isDialect, known, round, goals } from './levels.js';
 
-const PLACES = { sudanese: 'Sudanese', egyptian: 'Egyptian', levantine: 'Levantine', gulf: 'Gulf', iraqi: 'Iraqi', standard: 'Standard', news: 'News', official: 'Official' };
+const PLACES = { sudanese: 'Sudanese', egyptian: 'Egyptian', levantine: 'Levantine', gulf: 'Gulf', standard: 'Standard', news: 'News', official: 'Official' };
 const ASK = { standard: 'How is it said in standard Arabic?', news: 'How does the news say it?', official: 'How is it said officially?' };
 const file = id => `level/${id}.json`;
 const got = () => state.settings.level, name = p => t(PLACES[p]);
@@ -31,7 +31,8 @@ const bar = (title, part) => hideToast() ?? `<div class="r-top"><button class="l
 const say = (title, text = '') => `<div class="g-say"><h2>${title}</h2><p class="soft">${text}</p></div>`;
 const foot = (...b) => `<div class="g-foot">${b.map(([act, text], i) => `<button class="${i ? 'quiet' : 'main'}" data-do="${act}">${text}</button>`).join('')}</div>`;
 const arabic = ar => `<b lang="ar" dir="rtl"${ar.length > 9 ? ' class="long"' : ''}>${esc(ar)}</b>`;
-const plate = ar => `<div class="plate"><b lang="ar" dir="rtl">${esc(ar)}</b></div>`;
+/** The Sudanese word, or the plain meaning when there isn't one. */
+const plate = s => { const w = known(s), ar = w || ui === 'ar'; return `<div class="plate"><b${ar ? ' lang="ar" dir="rtl"' : ' class="en" lang="en" dir="ltr"'}>${esc(w ? w.ar : meaning(s))}</b></div>`; };
 
 /** Every set. `only` holds the ones on this phone when there is no internet. */
 function picker(only = null) {
@@ -85,9 +86,9 @@ function play(s) {
     q.kind === 'match' ? match(q) : ask(q);
   };
   const ask = q => {
-    const isWho = q.kind === 'who', done = total - queue.length - 1;
-    page(`${bar(esc(meaning(s)), done / total)}${say(t(isWho ? 'Who says it this way?' : ASK[q.place]), isWho ? t('All of these mean {word}.', { word: quoted(esc(meaning(s))) }) : t('This is how it’s said in {place}.', { place: name(q.from.place) }))}
-      ${plate(isWho ? q.show : q.from.ar)}<div class="g-opts ${isWho ? 'n2' : 'n1'}">${q.options.map(o => `<button class="opt${isWho ? ' en' : ''}" data-do="pick" data-v="${esc(o)}">${isWho ? name(o) : arabic(o)}</button>`).join('')}</div>`);
+    const dialect = !ASK[q.place], done = total - queue.length - 1;
+    page(`${bar(esc(meaning(s)), done / total)}${say(dialect ? t('How is it said in {place} Arabic?', { place: name(q.place) }) : t(ASK[q.place]), known(s) ? t('This is how it’s said in {place} Arabic.', { place: name('sudanese') }) : '')}
+      ${plate(s)}<div class="g-opts n1">${q.options.map(o => `<button class="opt" data-do="pick" data-v="${esc(o)}">${arabic(o)}</button>`).join('')}</div>`);
     actions(screen, {
       leave, next,
       pick: el => {

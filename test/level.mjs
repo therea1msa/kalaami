@@ -49,10 +49,11 @@ async function play(set, { miss = false, tag = '' } = {}) {
       await shot('l-match' + tag);
       for (const v of await S('.opt.a').evaluateAll(e => e.map(x => x.dataset.v))) { await S(`.opt.a[data-v="${v}"]`).tap(); await S(`.opt.b[data-v="${v}"]`).tap(); }
     } else {
-      const isWho = await S('.g-opts.n2').count(), text = await S('.plate b').innerText();
       const q = await S('.g-say h2').innerText(), opts = await S('.opt').evaluateAll(e => e.map(x => x.dataset.v));
-      const right = isWho ? set.words.find(w => w.ar === text).place : opts.find(o => set.words.some(w => w.ar === o && (/news|الأخبار/.test(q) ? 'news' : /official|رسمي/.test(q) ? 'official' : 'standard') === w.place));
-      await shot((isWho ? 'l-who' : 'l-formal') + tag);
+      const place = [[/Egyptian|مصري/, 'egyptian'], [/Levantine|شامي/, 'levantine'], [/Gulf|خليجي/, 'gulf'], [/news|الأخبار/, 'news'], [/official|رسمي/, 'official'], [/standard|الفصحى/, 'standard']].find(([r]) => r.test(q))[1];
+      const right = set.words.find(w => w.place === place).ar, home = set.words.find(w => w.place === 'sudanese');
+      assert.equal(await S('.plate b').innerText(), home ? home.ar : set.en); // starts from Sudanese, and never asks for it
+      await shot((/gulf|egy|lev/.test(place) ? 'l-ask' : 'l-formal') + tag);
       if (left) { left = false; await S('.opt').nth(opts.findIndex(o => o !== right)).tap(); assert.equal(await S('.opt.bad').count(), 1); await shot('l-wrong' + tag); } else await S('.opt').nth(opts.indexOf(right)).tap();
       assert.equal(await S('.opt.good').getAttribute('data-v'), right);
     }
@@ -67,6 +68,7 @@ await page.locator('.home').evaluate(e => { e.scrollTop = 9999; }); await shot('
 await open(); await S('.l-sets').waitFor(); await fits('picker'); await shot('l-picker');
 assert.equal(await S('.l-sets button').count(), sets.length);
 
+assert.ok(!sets.some(s => s.goals.some(g => g.endsWith('.sudanese'))));
 for (const [i, { id }] of sets.entries()) {
   const set = JSON.parse(await readFile(`${all}/${id}.json`, 'utf8'));
   if (i > 3 && !process.env.ALL) continue;
@@ -76,7 +78,7 @@ for (const [i, { id }] of sets.entries()) {
   await go(); await play(set, { miss: !i }); if (!i) assert.ok(!(await S('.l-end b').innerText()).startsWith('0'));
   await go(); await S('.l-sets').waitFor();
 }
-const kept = await saved(); assert.ok(Object.keys(kept).length > 8);
+const kept = await saved(); assert.ok(Object.keys(kept).length > 7);
 
 // Add words
 await S('.l-sets button').first().tap(); await S('.g-foot .quiet').tap();
