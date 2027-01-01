@@ -20,14 +20,14 @@ export function backup() {
     const f = file.files[0];
     file.value = '';
     if (!f) return;
-    try { ask(readBackup(await f.text())); } catch { toast(t('That file isn’t a kalaaMi backup')); }
+    try { ask(readBackup(await f.text())); } catch { toast(t('That file isn’t a kalaaMayn backup')); }
   };
   actions(screen, { done: () => nav.go('words'), save, open: () => file.click() });
 }
 
 async function save() {
   const now = new Date(), stamp = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-  const file = new File([makeBackup(state.words, state.settings.best, now, state.settings.sets, state.settings.trees, state.settings.level, state.settings.pieces)], `kalaaMi backup ${stamp}.json`, { type: 'application/json' });
+  const file = new File([makeBackup(state.words, state.settings.best, now, state.settings.sets, state.settings.trees, state.settings.level, state.settings.pieces)], `kalaaMayn backup ${stamp}.json`, { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] })) {
     try { await navigator.share({ files: [file] }); } catch (e) {
       if (e.name === 'AbortError') return; // closed without saving

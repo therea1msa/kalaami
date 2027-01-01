@@ -65,7 +65,7 @@ assert.equal(await page.locator('.inc-tab').count(), 0);
 
 // Restore, both ways
 const restore = async text => { await page.locator('.links button').nth(1).tap(); await page.setInputFiles('input[type=file]', { name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(text) }); };
-await restore('{"x":1}'); await say('That file isn’t a kalaaMi backup').waitFor();
+await restore('{"x":1}'); await say('That file isn’t a kalaaMayn backup').waitFor();
 await say('Done').tap();
 await restore(SAMPLE); await say('Restore this backup?').waitFor(); await shot('30-restore');
 await say('Add only the missing words').tap();
@@ -114,7 +114,7 @@ await say('Add 3 words').tap(); await say('2 added, 1 incomplete, 1 skipped').wa
 assert.deepEqual((await texts('.row .t[lang=en]')).slice(0, 3), ['cloud', 'rain', 'bridge']);
 
 // Home and flashcards
-await tap('#tabs button'); assert.equal(await page.locator('.about').innerText(), 'v1.7.0\n© 2026 kalaaMi, a Red Ace Venture'); await shot('15-home');
+await tap('#tabs button'); assert.equal(await page.locator('.about').innerText(), 'v1.7.0\n© 2026 kalaaMayn, a Red Ace Venture'); await shot('15-home');
 await say('Start').tap(); await shot('16-card'); await tap('.stage'); await shot('17-card-back');
 const starred = () => page.evaluate(async () => (await import('./js/store.js')).state.words.filter(w => w.marked).length);
 const before = await starred(); await page.evaluate(async () => { const s = await import('./js/store.js'); const n = document.querySelector('.stage .word').textContent; const w = s.state.words.find(x => x.en === n); window.wasMarked = w.marked; });

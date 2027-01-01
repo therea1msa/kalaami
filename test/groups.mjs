@@ -116,7 +116,7 @@ await tab(0); await tap('.lang [lang=ar]'); await say('ابدأ').waitFor();
 const english = async where => {
   const left = await page.evaluate(() => {
     const w = document.createTreeWalker(document.querySelector('#app'), NodeFilter.SHOW_TEXT), out = [];
-    while (w.nextNode()) { const n = w.currentNode, el = n.parentElement; if (/[A-Za-z0-9]/.test(n.data) && !el.closest('[lang=en]:not(html)') && !el.closest('.ghost, #toast:not(.on)') && !/Café|kalaaMi/.test(n.data)) out.push(n.data); }
+    while (w.nextNode()) { const n = w.currentNode, el = n.parentElement; if (/[A-Za-z0-9]/.test(n.data) && !el.closest('[lang=en]:not(html)') && !el.closest('.ghost, #toast:not(.on)') && !/Café|kalaaMayn/.test(n.data)) out.push(n.data); }
     document.querySelectorAll('#app [aria-label],#app [placeholder]').forEach(e => { for (const a of ['aria-label', 'placeholder']) { const v = e.getAttribute(a); if (v && /[A-Za-z]/.test(v) && !e.closest('[lang=en]:not(html):not(input)') && !e.closest('.choose')) out.push(v); } });
     return out;
   });

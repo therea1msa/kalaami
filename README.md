@@ -1,4 +1,4 @@
-# kalaaMi
+# kalaaMayn
 
 Flashcards for your own English and Arabic words. A free web app for the iPhone Home Screen that works with no internet.
 
@@ -41,3 +41,5 @@ The app looks for a new version when it opens or comes back to the front, and sw
 Fonts: El Messiri and Noto Naskh Arabic, under the SIL Open Font License (`docs/fonts/`).
 
 Calligraphy: artwork from [FreeSVG](https://freesvg.org), marked CC0 there (each page is in `tools/calligraphy/pieces.json`), recolored and never reshaped. Quran text: [Tanzil](https://tanzil.net) simple text, copied word for word, and it must stay unchanged. Translation: Pickthall, 1930.
+
+The app was called kalaaMi before v2.0.0. Some old names stay on purpose, because changing them would lose the words saved on a phone: the web address and this repository (`kalaami`), the phone's storage (`kalaami` in `store.js`, `kalaami-online`, `kalaami-files-`) and the `kalaaMi` mark inside backup files.

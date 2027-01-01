@@ -167,6 +167,7 @@ export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMont
 const climb = (w, ok, today) => (ok ? { streak: Math.min(STREAK, (w.streak || 0) + 1), days: Math.min(DAYS, (w.days || 0) + (w.day === today ? 0 : 1)), day: today } : { streak: 0, days: 0, day: '' });
 /** Right 5 times in a row, over at least 3 different days. */
 export const isMastered = w => w.streak >= STREAK && w.days >= DAYS;
+
 /** Marked for more practice, but mastered since. The star waits for you to take it off. */
 export const isReady = w => !!w.marked && isMastered(w);
 
@@ -174,9 +175,11 @@ export const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).
 
 // ---------- Backup ----------
 
+/** The app's first name marks every backup file. It stays, so backups from any version open in any other. */
+const MADE_BY = 'kalaaMi';
 export function makeBackup(words, best = {}, now = new Date(), sets = [], trees = NOTHING, level = {}, pieces = {}) {
   return JSON.stringify({
-    app: 'kalaaMi', format: 1, savedAt: now.toISOString(), best, sets, trees, level, pieces,
+    app: MADE_BY, format: 1, savedAt: now.toISOString(), best, sets, trees, level, pieces,
     words: words.map(({ order, ...w }) => w), // newest first, so the order is the order in the file
   }, null, 1);
 }
@@ -184,8 +187,8 @@ export function makeBackup(words, best = {}, now = new Date(), sets = [], trees 
 /** Read a backup file. Throws if it is something else. */
 export function readBackup(text) {
   const d = JSON.parse(String(text).replace(/^\uFEFF/, ''));
-  if (d?.app !== 'kalaaMi' || !Array.isArray(d.words)) throw new Error('Not a kalaaMi backup');
-  if (d.format > 1) throw new Error('Made by a newer kalaaMi');
+  if (d?.app !== MADE_BY || !Array.isArray(d.words)) throw new Error('Not a kalaaMayn backup');
+  if (d.format > 1) throw new Error('Made by a newer kalaaMayn');
   const sets = (Array.isArray(d.sets) ? d.sets : []).filter(s => typeof s?.id === 'string' && s.id && clean(s.name))
     .map(s => ({ id: s.id, name: clean(s.name), ...(typeof s.idea === 'string' && { idea: s.idea }) }));
   const known = new Set(sets.map(s => s.id));

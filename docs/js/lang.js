@@ -50,12 +50,12 @@ export const AR = {
   Switch: 'تبديل', 'Type it in English': 'اكتبها بالإنجليزية', 'Type it in Arabic': 'اكتبها بالعربية', 'Show answer': 'إظهار الإجابة', Check: 'تحقق', Correct: 'صحيح', 'Correct, but check the spelling': 'صحيح، لكن انتبه إلى الإملاء', Spelling: 'الإملاء', 'Correct answer': 'الإجابة الصحيحة', 'Next word': 'الكلمة التالية', Finish: 'إنهاء',
   // Backup
   'Your words live only on this iPhone': 'كلماتك محفوظة على هذا الآيفون فقط', 'Save a copy now and then, so you can get them back if iOS ever clears them.': 'احفظ نسخة من حين إلى آخر لتستعيد كلماتك إن مُسحت من الجهاز.',
-  'Marked words': 'الكلمات المميّزة', 'Last backup': 'آخر نسخة', Never: 'لا يوجد', 'Save a backup': 'حفظ نسخة احتياطية', 'Restore from a backup': 'استعادة من نسخة احتياطية', 'That file isn’t a kalaaMi backup': 'هذا الملف ليس نسخة احتياطية من kalaaMi', 'That backup has no words in it': 'لا توجد كلمات في هذه النسخة',
+  'Marked words': 'الكلمات المميّزة', 'Last backup': 'آخر نسخة', Never: 'لا يوجد', 'Save a backup': 'حفظ نسخة احتياطية', 'Restore from a backup': 'استعادة من نسخة احتياطية', 'That file isn’t a kalaaMayn backup': 'هذا الملف ليس نسخة احتياطية من kalaaMayn', 'That backup has no words in it': 'لا توجد كلمات في هذه النسخة',
   'It has {words}, saved on {day}.': 'فيها {words}، وحُفظت في {day}.', 'It has {words}.': 'فيها {words}.', 'Your list has {words} now.': 'في قائمتك الآن {words}.', 'Your list has no words now.': 'قائمتك فارغة الآن.',
   'Restore this backup?': 'استعادة هذه النسخة؟', 'Add only the missing words': 'إضافة الكلمات غير الموجودة فقط', 'Replace my whole list': 'استبدال قائمتي كلها', 'Restore my words': 'استعادة كلماتي', 'Every word in it is already on your list': 'كل كلماتها موجودة في قائمتك', '{words} added': 'أُضيفت {words}', '{words} restored': 'استُعيدت {words}',
   // Problems
-  'Couldn’t save that. Close kalaaMi, open it again and check your last change.': 'تعذّر الحفظ. أغلق kalaaMi ثم افتحه من جديد وتحقق من آخر تغيير.',
-  'kalaaMi couldn’t open your words. Nothing was changed. Close the app and open it again.': 'تعذّر على kalaaMi فتح كلماتك. لم يتغيّر شيء. أغلق التطبيق وافتحه من جديد.',
+  'Couldn’t save that. Close kalaaMayn, open it again and check your last change.': 'تعذّر الحفظ. أغلق kalaaMayn ثم افتحه من جديد وتحقق من آخر تغيير.',
+  'kalaaMayn couldn’t open your words. Nothing was changed. Close the app and open it again.': 'تعذّر على kalaaMayn فتح كلماتك. لم يتغيّر شيء. أغلق التطبيق وافتحه من جديد.',
   // Calligraphy
   Calligraphy: 'الخط العربي', 'Everyday life': 'من الحياة اليومية', 'From the Quran': 'من القرآن', '{n} letters': '{n} أحرف', '{n} letters in all': '{n} حرفًا',
   'A new piece every day, 7 a week': 'لوحة جديدة كل يوم، وسبع كل أسبوع', 'Today’s piece': 'لوحة اليوم', 'This week': 'هذا الأسبوع', 'Pieces you’ve read': 'لوحات قرأتها', Read: 'قُرئت',

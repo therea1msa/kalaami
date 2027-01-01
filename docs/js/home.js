@@ -15,13 +15,13 @@ export function home() {
   const game = (kind, lang, name, letter) => `<button class="card-box" data-do="game" data-kind="${kind}" aria-label="${name}. ${kind === 'level' ? t('Needs internet') : t('Works offline')}">${gameCard(lang, name, kind, kind === 'level' ? internet : offline, letter)}</button>`;
   const to = (code, label, name) => `<button data-do="ui" data-v="${code}" lang="${code}" aria-label="${name}" aria-pressed="${ui === code}">${label}</button>`;
 
-  show(`<div class="scroll home"><div class="lang" role="group" aria-label="${t('App language')}">${to('en', 'EN', 'English')}${to('ar', 'ع', 'العربية')}</div><h1 lang="en">kalaaMi</h1>${last ? '<div class="chip-slot"></div>' : ''}
+  show(`<div class="scroll home"><div class="lang" role="group" aria-label="${t('App language')}">${to('en', 'EN', 'English')}${to('ar', 'ع', 'العربية')}</div><h1 lang="en">kalaaMayn</h1>${last ? '<div class="chip-slot"></div>' : ''}
     <section class="hero"><div class="hero-top"><div><h2>${t('Flashcards')}</h2><div class="soft count-line">${t('No words yet')}</div>${offline}</div>
     <div class="fan" aria-hidden="true"><div class="card-box back">${card('ar', last ? num(1) : '', word('ar'))}</div><div class="card-box front">${card('en', last ? num(1) : '', last ? word('en') : plus)}</div></div></div>
     ${last ? `<div class="choice"><span>${t('Show first')}</span>${pick(t('Show first'), 'first', [['en', t('English')], ['ar', t('Arabic')]], state.settings.first)}</div><button class="main" data-do="start">${t('Start')}</button>`
       : `<p>${t('Every word you add becomes a card. Your latest one will show here.')}</p><button class="main" data-do="add">${t('Add your first word')}</button>`}
     </section><div class="games">${game('match', 'en', t('Match up'))}${game('type', 'ar', t('Type it'))}${game('patterns', 'en', t('Patterns'), ui === 'ar' ? 'و' : 'P')}${game('level', 'ar', t('Level up'), ui === 'ar' ? 'ر' : 'L')}${game('calligraphy', 'en', t('Calligraphy'), ui === 'ar' ? 'خ' : 'C')}</div>
-    <footer class="about soft" lang="en" dir="ltr"><div>v${VERSION}</div><div>${logo(18)}© 2026 kalaaMi, a Red Ace Venture</div></footer></div>`, { tabs: true });
+    <footer class="about soft" lang="en" dir="ltr"><div>v${VERSION}</div><div>${logo(18)}© 2026 kalaaMayn, a Red Ace Venture</div></footer></div>`, { tabs: true });
   $$('.fan .word').forEach(fitCard);
 
   /** The chosen group decides what flashcards and both games practice. */

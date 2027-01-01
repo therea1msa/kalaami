@@ -76,7 +76,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) bulkH
 
 try {
   await Promise.all([
-    load(() => toast(t('Couldn’t save that. Close kalaaMi, open it again and check your last change.'), '', null, 12000)),
+    load(() => toast(t('Couldn’t save that. Close kalaaMayn, open it again and check your last change.'), '', null, 12000)),
     // Text is measured to fit the cards, so the fonts have to be ready first.
     document.fonts.load('600 20px "El Messiri"', 'a'), document.fonts.load('700 20px "Noto Naskh Arabic"', 'ا'),
   ]);
@@ -86,6 +86,6 @@ try {
   setTimeout(saveAhead, 2500); // after the app has settled
 } catch (e) {
   console.error(e);
-  screen.innerHTML = `<div class="none">${t('kalaaMi couldn’t open your words. Nothing was changed. Close the app and open it again.')}</div>`;
+  screen.innerHTML = `<div class="none">${t('kalaaMayn couldn’t open your words. Nothing was changed. Close the app and open it again.')}</div>`;
 }
 keepUpToDate();
