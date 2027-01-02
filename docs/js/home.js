@@ -21,7 +21,7 @@ export function home() {
     ${last ? `<div class="choice"><span>${t('Show first')}</span>${pick(t('Show first'), 'first', [['en', t('English')], ['ar', t('Arabic')]], state.settings.first)}</div><button class="main" data-do="start">${t('Start')}</button>`
       : `<p>${t('Every word you add becomes a card. Your latest one will show here.')}</p><button class="main" data-do="add">${t('Add your first word')}</button>`}
     </section><div class="games">${game('match', 'en', t('Match up'))}${game('type', 'ar', t('Type it'))}${game('patterns', 'en', t('Patterns'), ui === 'ar' ? 'و' : 'P')}${game('level', 'ar', t('Level up'), ui === 'ar' ? 'ر' : 'L')}${game('calligraphy', 'en', t('Calligraphy'), ui === 'ar' ? 'خ' : 'C')}</div>
-    <footer class="about soft" lang="en" dir="ltr"><div>v${VERSION}</div><div>${logo(18)}© 2026 kalaaMayn, a Red Ace Venture</div></footer></div>`, { tabs: true });
+    <footer class="about soft" lang="en" dir="ltr"><div>v${VERSION}</div><div>${logo(22)}© 2026 kalaaMayn, a Red Ace Venture</div></footer></div>`, { tabs: true });
   $$('.fan .word').forEach(fitCard);
 
   /** The chosen group decides what flashcards and both games practice. */
